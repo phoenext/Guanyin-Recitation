@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="referrer" content="no-referrer">
     <meta name="theme-color" content="#f2ead8">
     <meta name="color-scheme" content="light dark">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; font-src 'none'; base-uri 'none'; form-action 'none'">
@@ -138,8 +139,25 @@
         .daily > summary span { margin-left: auto; margin-right: 12px; font: 11px/1.6 -apple-system, sans-serif; color: var(--muted); }
         .daily-list { padding-bottom: 18px; }
         .daily-list > span { width: 100%; display: flex; justify-content: space-between; gap: 12px; }
-        .reader-photo { margin: 0 auto 18px; text-align: center; }
-        .reader-photo img { display: block; height: var(--photo-size, 120px); max-width: 100%; width: auto; object-fit: contain; margin: 0 auto; border-radius: 14px; }
+        .reader-photo { grid-column: 1 / -1; margin: 8px auto 3px; text-align: center; max-height: min(24dvh, 240px); overflow: hidden; }
+        .practice:has(.reader-photo) .practice-top { max-height: 42dvh; overflow-y: auto; scrollbar-width: thin; }
+        .month-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 0; }
+        .month-toolbar button { padding: 7px 12px; }
+        .month-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; padding-bottom: 14px; }
+        .month-grid > span { font-size: 11px; text-align: center; color: var(--muted); }
+        .month-day { min-height: 45px; padding: 4px 2px; border-radius: 8px; font-size: 13px; }
+        .month-day small { display: block; font-size: 9px; color: var(--muted); }
+        .month-day.recorded { border-color: var(--gold); background: var(--wash); }
+        .month-day[aria-current="date"] { outline: 1px solid var(--gold); outline-offset: 1px; }
+        #historySummary, #historyDay { font-size: 12px; color: var(--muted); margin: 5px 0 12px; }
+        .practice-footer { padding: 0 14px 8px; flex: 0 0 auto; }
+        .practice-footer button { width: 100%; min-height: 44px; }
+        :root[data-elder="true"] .controls button { min-height: 56px; font-size: 17px; }
+        :root[data-elder="true"] .setting-title, :root[data-elder="true"] .hint { font-size: 15px; }
+        .shortcut-help { font-size: 11px; color: var(--muted); margin: 10px 0 0; }
+        #wakeStatus { font-size: 12px; color: var(--muted); }
+        @media (max-height: 620px) { .reader-photo { max-height: 100px; } .reader-photo img { max-height: 100px; } }
+        .reader-photo img { display: block; height: min(var(--photo-size, 120px), 24dvh); max-width: 100%; width: auto; object-fit: contain; margin: 0 auto; border-radius: 14px; }
         .photo-actions { display: flex; gap: 8px; flex-wrap: wrap; }
         .photo-actions button { flex: 1; }
         .count-label { white-space: nowrap; }
@@ -237,6 +255,7 @@
             .masthead { min-height: 60px; padding-bottom: 6px; }
             .masthead > .emblem { height: 48px; }
             .practice { height: calc(100vh - 78px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); height: calc(100dvh - 78px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); min-height: 310px; }
+            .practice:has(.reader-photo) .practice-top { max-height: max(80px, min(42dvh, calc(100dvh - 330px))); }
             .practice-top { padding-block: 8px; }
             .target-line { margin-top: 4px; }
             .mala { margin-block: 7px 2px; }
@@ -245,6 +264,7 @@
             .controls { padding-block: 7px; }
         }
         @media (max-height: 480px) and (min-width: 500px) {
+            .practice:has(.reader-photo) .practice-top { max-height: 100px; }
             .practice-top { grid-template-columns: minmax(0, 1fr) auto; padding-block: 6px; }
             .selector-label { display: none; }
             #sutraSelect { grid-row: 1; }
@@ -300,6 +320,10 @@
                     </div>
                 </div>
                 <div class="setting"><label class="setting-title" for="dedicationTarget">迴向對象</label><input id="dedicationTarget" type="text" maxlength="80" placeholder="一切眾生" autocomplete="off"><p class="hint">按「停止」後，以粵語誦讀迴向文一次。可填寫祖先或家人；留空即迴向一切眾生。</p></div>
+                <div class="setting"><label class="setting-title" for="dedicationStyle">迴向範本（此部經典）</label><select id="dedicationStyle"><option value="full">完整迴向文</option><option value="short">簡短迴向</option><option value="peace">身心安穩</option></select><p class="hint">範本可為各部經典分別保存；只在按「停止」後誦讀一次。</p></div>
+                <div class="setting"><div class="toggle-row"><label for="keepAwake">誦讀時保持螢幕常亮</label><input id="keepAwake" class="toggle" type="checkbox" role="switch"></div><p id="wakeStatus" role="status">準備偵測螢幕常亮支援</p><button id="retryWake" type="button">重試螢幕常亮</button><p class="hint">只在誦讀、間隔及靜坐期間申請；暫停或停止即釋放。省電模式、權限或系統限制仍可能令常亮失效。</p></div>
+                <div class="setting"><div class="toggle-row"><label for="elderly">長者閱讀模式</label><input id="elderly" class="toggle" type="checkbox" role="switch"></div><p class="hint">較大的經文字體與操作按鈕；關閉後還原自選字體大小。</p></div>
+                <div class="setting"><div class="toggle-row"><label for="haptics">完成一遍輕震提示</label><input id="haptics" class="toggle" type="checkbox" role="switch"></div><p class="hint">需裝置支援震動；不支援時自動略過。</p></div>
                 <div class="setting"><label class="setting-title" for="target">功課目標</label><select id="target"><option value="0">不限遍數</option><option value="3">每日 3 遍</option><option value="7">每日 7 遍</option><option value="21">每日 21 遍</option><option value="49">每日 49 遍</option><option value="108">每日 108 遍</option></select><p class="hint">以目前經典的今日遍數計算，完成目標即停止。連續模式且不限遍數時，會誦讀至按下停止。</p></div>
                 <div class="setting"><div class="toggle-row"><label for="loop">誦讀模式<span class="hint" style="display:block">預設連續誦讀；關閉則讀完一遍停止。</span></label><input class="toggle" id="loop" type="checkbox" role="switch"></div></div>
                 <div class="setting"><div class="toggle-row"><label for="opening">開經偈<span class="hint" style="display:block">每遍經文開始前，先誦開經偈。</span></label><input class="toggle" id="opening" type="checkbox" role="switch"></div></div>
@@ -314,7 +338,7 @@
                     <input id="photoUpload" type="file" accept="image/png,image/jpeg,image/webp" aria-label="選擇誦經照片" hidden>
                     <label class="setting-title" for="photoSize" style="margin-top:12px">照片大小<output id="photoSizeValue" for="photoSize"></output></label>
                     <input id="photoSize" type="range" min="60" max="240" step="10">
-                    <p class="hint">照片置於經文上方，不是背景。保留原比例，支援 PNG、JPEG、WebP，上限 2 MB；只儲存在此裝置。</p>
+                    <p class="hint">照片置於念珠上方，不是背景。保留原比例，支援 PNG、JPEG、WebP，上限 2 MB；只儲存在此裝置。</p>
                 </div>
                 <div class="setting"><div class="setting-title">資料備份</div><div class="button-row"><button id="exportData" type="button">匯出備份</button><button id="importButton" type="button">匯入備份</button></div><input id="importData" type="file" accept="application/json,.json" hidden><p class="hint">備份包含設定、照片、各經典記錄及迴向對象。匯入會取代現有資料。清除瀏覽器資料會刪除本機記錄，建議定期備份。</p></div>
                 <p class="hint">此頁不連接伺服器。系統語音可能需先下載；選用「裝置內建」聲音可離線誦讀。切換程式或鎖屏時，本頁不會主動停止語音；能否持續播放由系統決定，離線 HTML 無法保證背景播放。螢幕常亮僅在瀏覽器支援時啟用。</p>
@@ -336,10 +360,12 @@
             <div class="reading-header"><span class="status-dot" aria-hidden="true"></span><span id="readingStatus" role="status">靜心，準備誦持</span><span id="lineProgress"></span></div>
             <div id="reader" class="reader" tabindex="0" role="region" aria-label="經文閱讀區"></div>
             <div class="controls"><button id="start" class="primary" type="button">開始誦讀</button><button id="pause" type="button" disabled>暫停</button><button id="stop" type="button" disabled>停止</button></div>
+            <div id="moreRoundArea" class="practice-footer" hidden><button id="oneMore" type="button">再誦一遍</button></div>
         </section>
+        <p class="shortcut-help">鍵盤：空白鍵開始／暫停；閱讀區內 ↑ ↓ 瀏覽經文，誦讀時先暫停再移動。</p>
         <p id="voiceNotice" class="voice-notice" role="status">正在偵測粵語語音。經文可隨時靜閱。</p>
         <section id="dedication" class="dedication card" aria-labelledby="dedicationHeading" hidden><h2 id="dedicationHeading">誦持功德 · 至心迴向</h2><p id="dedicationFirst"></p><p>上報四重恩，下濟三途苦。</p><p>若有見聞者，悉發菩提心。</p><p>盡此一報身，同生極樂國。</p></section>
-        <details id="practiceRecords" class="daily card"><summary id="dailyHeading">誦持記錄<span id="todayDate"></span></summary><div id="dailyList" class="daily-list"></div></details>
+        <details id="practiceRecords" class="daily card"><summary id="dailyHeading">誦持記錄<span id="todayDate"></span></summary><div id="dailyList" class="daily-list"></div><div class="month-toolbar"><button id="previousMonth" type="button" aria-label="上一個月">‹</button><strong id="monthTitle"></strong><button id="nextMonth" type="button" aria-label="下一個月">›</button></div><p id="historySummary"></p><div id="monthGrid" class="month-grid" role="group" aria-label="本機誦持月曆"></div><p id="historyDay" role="status">選擇日期查看遍數。歷史只記錄功能啟用後的功課。</p></details>
         <p class="privacy">經文與記錄留在此處，安心離線使用。</p>
         <footer>Powered by Phoenext Media</footer>
     </main>
@@ -391,6 +417,18 @@
         "title": "往生咒",
         "fullTitle": "拔一切業障根本得生淨土陀羅尼（往生淨土神咒）",
         "text": "南無阿彌多婆夜。\n哆他伽哆夜。\n哆地夜他。\n阿彌唎都婆毘。\n阿彌唎哆。\n悉耽婆毘。\n阿彌唎哆。\n毘迦蘭帝。\n阿彌唎哆。\n毘迦蘭多。\n伽彌膩。\n伽伽那。\n枳多迦利。\n娑婆訶。"
+    },
+    {
+        "id": "six",
+        "title": "六字大明咒",
+        "fullTitle": "六字大明咒",
+        "text": "唵嘛呢叭咪吽。"
+    },
+    {
+        "id": "cundi",
+        "title": "準提咒",
+        "fullTitle": "七俱胝佛母準提陀羅尼",
+        "text": "南無颯哆喃。\n三藐三菩陀。\n俱胝喃。\n怛姪他。\n唵。\n折隸主隸。\n準提娑婆訶。"
     }
 ]
     </script>
@@ -409,7 +447,7 @@
             const DEFAULTS = {
                 theme: 'warm', selected: 'heart', dedicationTarget: '一切眾生', target: 0,
                 loop: true, opening: true, delay: 3, rate: 1, voice: '', fontSize: 17,
-                photo: '', photoSize: 120
+                photo: '', photoSize: 120, keepAwake: true, elderly: false, haptics: false
             };
             const SELECTS = {
                 theme: ['warm', 'ink', 'blue'], selected: IDS, target: [0, 3, 7, 21, 49, 108]
@@ -443,19 +481,32 @@
             let storageHealthy = true;
             let dateTimer = null;
             let photoOperation = 0;
+            let wakeRequest = null;
+            let wakeRetry = null;
+            let wakeRetryCount = 0;
+            let oneMoreActive = false;
+            let browsingLine = 0;
+            let monthOffset = 0;
+            const DEDICATION_STYLES = ['full', 'short', 'peace'];
 
             function localDate() {
                 const date = new Date();
                 return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
             }
 
+            function dateKey(date) { return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`; }
+            function validDate(key) {
+                if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) return false;
+                const date = new Date(`${key}T12:00:00`);
+                return !Number.isNaN(date.getTime()) && dateKey(date) === key;
+            }
             function zeroCounts() { return Object.fromEntries(IDS.map(id => [id, 0])); }
-            function freshState() { return { app: APP_ID, version: 3, settings: { ...DEFAULTS }, counters: zeroCounts(), daily: { date: localDate(), counts: zeroCounts() } }; }
+            function freshState() { return { app: APP_ID, version: 4, settings: { ...DEFAULTS }, counters: zeroCounts(), daily: { date: localDate(), counts: zeroCounts() }, history: {}, dedicationStyles: {} }; }
             function validPhoto(value) {
                 return typeof value === 'string' && (value === '' || (value.length <= Math.ceil(MAX_PHOTO_BYTES / 3) * 4 + 100 && /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(value)));
             }
             function validateState(data) {
-                if (!data || typeof data !== 'object' || data.app !== APP_ID || ![1, 2, 3].includes(data.version) || !data.settings || !data.counters || !data.daily || !data.daily.counts) throw new Error('備份格式不符，請選擇由本程式匯出的備份。');
+                if (!data || typeof data !== 'object' || data.app !== APP_ID || ![1, 2, 3, 4].includes(data.version) || !data.settings || !data.counters || !data.daily || !data.daily.counts) throw new Error('備份格式不符，請選擇由本程式匯出的備份。');
                 const clean = freshState();
                 for (const [key, fallback] of Object.entries(DEFAULTS)) {
                     if (!Object.hasOwn(data.settings, key)) continue;
@@ -473,15 +524,31 @@
                     clean.settings[key] = value;
                 }
                 for (const id of IDS) {
-                    for (const source of [data.counters, data.daily.counts]) {
-                        if (!Number.isSafeInteger(source[id]) || source[id] < 0) throw new Error('備份的誦持遍數不正確。');
-                    }
-                    if (data.daily.counts[id] > data.counters[id]) throw new Error('今日遍數不可大於累計遍數。');
-                    clean.counters[id] = data.counters[id];
-                    clean.daily.counts[id] = data.daily.counts[id];
+                    const addedLater = data.version < 4 && ['six', 'cundi'].includes(id);
+                    const total = data.counters[id] ?? (addedLater ? 0 : undefined);
+                    const today = data.daily.counts[id] ?? (addedLater ? 0 : undefined);
+                    if (!Number.isSafeInteger(total) || total < 0 || !Number.isSafeInteger(today) || today < 0) throw new Error('備份的誦持遍數不正確。');
+                    if (today > total) throw new Error('今日遍數不可大於累計遍數。');
+                    clean.counters[id] = total;
+                    clean.daily.counts[id] = today;
+                    const style = data.dedicationStyles?.[id];
+                    if (style !== undefined && !DEDICATION_STYLES.includes(style)) throw new Error('迴向範本不正確。');
+                    if (style) clean.dedicationStyles[id] = style;
                 }
-                if (typeof data.daily.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(data.daily.date) || data.daily.date > localDate()) throw new Error('備份的日期不正確。');
+                if (typeof data.daily.date !== 'string' || !validDate(data.daily.date) || data.daily.date > localDate()) throw new Error('備份的日期不正確。');
                 clean.daily.date = data.daily.date;
+                if (data.history !== undefined && (!data.history || typeof data.history !== 'object' || Array.isArray(data.history))) throw new Error('月曆記錄格式不正確。');
+                for (const [date, counts] of Object.entries(data.history || {})) {
+                    if (!validDate(date) || date > localDate() || !counts || typeof counts !== 'object' || Array.isArray(counts)) throw new Error('月曆記錄格式不正確。');
+                    const record = zeroCounts();
+                    for (const id of IDS) {
+                        const value = counts[id] ?? 0;
+                        if (!Number.isSafeInteger(value) || value < 0 || value > clean.counters[id]) throw new Error('月曆遍數不正確。');
+                        record[id] = value;
+                    }
+                    clean.history[date] = record;
+                }
+                clean.history[data.daily.date] = { ...clean.daily.counts };
                 clean.settings.dedicationTarget = clean.settings.dedicationTarget.trim() || DEFAULTS.dedicationTarget;
                 if (clean.daily.date !== localDate()) clean.daily = { date: localDate(), counts: zeroCounts() };
                 return clean;
@@ -523,6 +590,7 @@
             }
             function ensureDate() {
                 if (state.daily.date === localDate()) return;
+                state.history[state.daily.date] = { ...state.daily.counts };
                 state.daily = { date: localDate(), counts: zeroCounts() };
                 save();
                 renderCounts();
@@ -537,7 +605,8 @@
             function applyAppearance() {
                 const s = state.settings;
                 document.documentElement.dataset.theme = s.theme;
-                document.documentElement.style.setProperty('--sutra-size', `${s.fontSize}px`);
+                document.documentElement.style.setProperty('--sutra-size', `${s.elderly ? Math.max(26, s.fontSize) : s.fontSize}px`);
+                document.documentElement.dataset.elder = String(s.elderly);
                 document.documentElement.style.setProperty('--photo-size', `${s.photoSize}px`);
                 $('removePhoto').disabled = !s.photo;
                 $('photoSize').disabled = !s.photo;
@@ -547,7 +616,7 @@
             function syncSettings() {
                 const s = state.settings;
                 for (const key of ['dedicationTarget', 'target', 'delay', 'rate', 'fontSize', 'photoSize']) $(key).value = s[key];
-                for (const key of ['loop', 'opening']) $(key).checked = s[key];
+                for (const key of ['loop', 'opening', 'keepAwake', 'elderly', 'haptics']) $(key).checked = s[key];
                 $('sutraSelect').value = s.selected;
                 updateOutputs();
                 applyAppearance();
@@ -565,6 +634,8 @@
                 $('rateValue').textContent = `${s.rate.toFixed(1)} 倍`;
                 $('fontSizeValue').textContent = `${s.fontSize} 像素`;
                 $('photoSizeValue').textContent = `${s.photoSize} 像素高`;
+                $('dedicationStyle').value = state.dedicationStyles[s.selected] || 'full';
+                updateWakeStatus();
             }
             function setSettingsOpen(open) {
                 settingsOpen = open;
@@ -641,7 +712,7 @@
                 return p;
             }
             function syncReaderPhoto() {
-                const existing = $('reader').querySelector('.reader-photo');
+                const existing = document.querySelector('.practice-top .reader-photo');
                 if (!state.settings.photo) { if (existing) existing.remove(); return; }
                 const figure = existing || document.createElement('figure');
                 figure.className = 'reader-photo';
@@ -649,7 +720,7 @@
                 image.alt = '誦經照片';
                 if (image.getAttribute('src') !== state.settings.photo) image.src = state.settings.photo;
                 if (!image.isConnected) figure.append(image);
-                if (!existing) $('reader').prepend(figure);
+                if (!existing) $('mala').before(figure);
             }
             function renderReader() {
                 const sutra = selectedSutra();
@@ -672,6 +743,7 @@
                 $('reader').replaceChildren(fragment);
                 syncReaderPhoto();
                 $('reader').scrollTop = 0;
+                browsingLine = 0;
             }
             function renderCounts(pulse = false) {
                 const id = state.settings.selected;
@@ -696,9 +768,54 @@
                     const count = document.createElement('strong'); count.textContent = `今日 ${state.daily.counts[sutra.id]} · 累計 ${state.counters[sutra.id]}`;
                     span.append(count); return span;
                 }));
+                renderHistory();
             }
+            function renderHistory() {
+                const base = new Date();
+                const month = new Date(base.getFullYear(), base.getMonth() + monthOffset, 1, 12);
+                const year = month.getFullYear(); const index = month.getMonth();
+                $('monthTitle').textContent = `${year} 年 ${index + 1} 月`;
+                $('nextMonth').disabled = monthOffset >= 0;
+                const records = { ...state.history, [state.daily.date]: state.daily.counts };
+                const total = date => Object.values(records[date] || {}).reduce((sum, value) => sum + value, 0);
+                const cursor = new Date(`${localDate()}T12:00:00`);
+                if (!total(dateKey(cursor))) cursor.setDate(cursor.getDate() - 1);
+                let streak = 0;
+                while (total(dateKey(cursor)) > 0) { streak++; cursor.setDate(cursor.getDate() - 1); }
+                const fragment = document.createDocumentFragment();
+                for (const day of ['日', '一', '二', '三', '四', '五', '六']) { const label = document.createElement('span'); label.textContent = day; fragment.append(label); }
+                for (let i = 0; i < month.getDay(); i++) { const spacer = document.createElement('span'); spacer.setAttribute('aria-hidden', 'true'); fragment.append(spacer); }
+                let activeDays = 0;
+                const end = new Date(year, index + 1, 0).getDate();
+                for (let day = 1; day <= end; day++) {
+                    const date = dateKey(new Date(year, index, day, 12));
+                    const rounds = total(date);
+                    if (rounds) activeDays++;
+                    const button = document.createElement('button'); button.type = 'button';
+                    button.className = `month-day${rounds ? ' recorded' : ''}`;
+                    button.disabled = date > localDate();
+                    button.textContent = String(day);
+                    const mark = document.createElement('small'); mark.textContent = rounds ? '有誦持' : '—'; button.append(mark);
+                    button.setAttribute('aria-label', `${date}，${rounds} 遍`);
+                    if (date === localDate()) button.setAttribute('aria-current', 'date');
+                    button.addEventListener('click', () => { $('historyDay').textContent = `${date}：${rounds} 遍${rounds ? '。' : '（未有記錄）。'}`; });
+                    fragment.append(button);
+                }
+                $('monthGrid').replaceChildren(fragment);
+                $('historySummary').textContent = `本月誦持 ${activeDays} 日；連續誦持 ${streak} 日。只統計本機已有記錄。`;
+            }
+            $('previousMonth').addEventListener('click', () => { monthOffset--; renderHistory(); });
+            $('nextMonth').addEventListener('click', () => { if (monthOffset < 0) monthOffset++; renderHistory(); });
             function showDedication() {
-                $('dedicationFirst').textContent = `願以此功德，回向予${state.settings.dedicationTarget.trim() || '一切眾生'}。`;
+                const target = state.settings.dedicationTarget.trim() || '一切眾生';
+                const style = state.dedicationStyles[state.settings.selected] || 'full';
+                const first = `願以此功德，回向予${target}。`;
+                const verses = style === 'short' ? [first, '願一切眾生，離苦得樂。']
+                    : style === 'peace' ? [first, '願身心安穩，福慧增長。']
+                        : [first, '上報四重恩，下濟三途苦。', '若有見聞者，悉發菩提心。', '盡此一報身，同生極樂國。'];
+                const heading = $('dedicationHeading');
+                const paragraphs = verses.map((text, index) => { const p = document.createElement('p'); p.textContent = text; if (!index) p.id = 'dedicationFirst'; return p; });
+                $('dedication').replaceChildren(heading, ...paragraphs);
                 $('dedication').hidden = false;
             }
             function stopAndDedicate() {
@@ -754,6 +871,8 @@
                 $('stop').disabled = !busy && mode !== 'dedicating' && !dedicationPending;
                 $('stop').textContent = mode === 'dedicating' ? '停止迴向' : '停止';
                 $('stop').title = mode === 'dedicating' ? '停止迴向，不會重新播放' : '停止誦經，誦讀迴向文一次';
+                $('moreRoundArea').hidden = !(mode === 'idle' && state.settings.target && state.daily.counts[state.settings.selected] >= state.settings.target);
+                $('oneMore').disabled = !voices.length;
             }
             function voiceKey(voice) { return `${voice.voiceURI}|${voice.name}|${voice.lang}`; }
             function isCantonese(voice) {
@@ -793,22 +912,54 @@
                 if (!navigator.onLine && !voice.localService) { toast('此聲音可能需要連線。請在設定選擇裝置內建的粵語聲音。'); return null; }
                 return voice;
             }
-            async function requestWakeLock() {
-                if (!navigator.wakeLock || document.visibilityState !== 'visible' || !['reading', 'waiting', 'dedicating', 'meditating'].includes(mode)) return;
-                if (wakeLock && !wakeLock.released) return;
-                const token = ++wakeGeneration;
-                try {
-                    const lock = await navigator.wakeLock.request('screen');
-                    if (token !== wakeGeneration || !['reading', 'waiting', 'dedicating', 'meditating'].includes(mode)) { await lock.release(); return; }
-                    wakeLock = lock;
-                    lock.addEventListener('release', () => { if (wakeLock === lock) wakeLock = null; });
-                } catch (error) { /* Screen wake lock is optional and often unavailable for local files. */ }
+            function wantsWakeLock() {
+                return state.settings.keepAwake && document.visibilityState === 'visible' && ['reading', 'waiting', 'dedicating', 'meditating'].includes(mode) && !(mode === 'meditating' && timerFinished);
+            }
+            function updateWakeStatus(message) {
+                $('wakeStatus').textContent = message || (!navigator.wakeLock || !window.isSecureContext ? '此環境不支援螢幕常亮；可在支援的安全連線瀏覽器使用。'
+                    : !state.settings.keepAwake ? '螢幕常亮已關閉。'
+                        : wakeLock && !wakeLock.released ? '螢幕常亮已啟用。'
+                            : wakeRequest ? '正在申請螢幕常亮…' : '開始誦讀或靜坐時申請螢幕常亮。');
+            }
+            function scheduleWakeRetry() {
+                if (!wantsWakeLock() || wakeRetry || wakeRetryCount >= 3) return;
+                wakeRetry = setTimeout(() => { wakeRetry = null; wakeRetryCount++; requestWakeLock(); }, 1200 * (wakeRetryCount + 1));
+            }
+            function requestWakeLock() {
+                if (!navigator.wakeLock || !window.isSecureContext || !wantsWakeLock()) { updateWakeStatus(); return Promise.resolve(); }
+                if (wakeLock && !wakeLock.released) { updateWakeStatus(); return Promise.resolve(); }
+                if (wakeRequest) return wakeRequest;
+                clearTimeout(wakeRetry); wakeRetry = null;
+                const token = wakeGeneration;
+                wakeRequest = Promise.resolve().then(async () => {
+                    try {
+                        const lock = await navigator.wakeLock.request('screen');
+                        if (token !== wakeGeneration || !wantsWakeLock()) { await lock.release(); return; }
+                        wakeLock = lock; wakeRetryCount = 0;
+                        lock.addEventListener('release', () => {
+                            if (wakeLock !== lock) return;
+                            wakeLock = null; updateWakeStatus('系統已釋放常亮；支援時會重新申請。'); scheduleWakeRetry();
+                        });
+                        updateWakeStatus('螢幕常亮已啟用。');
+                    } catch (error) {
+                        if (token === wakeGeneration) { updateWakeStatus('未能啟用常亮；請檢查省電模式或權限，可按重試。'); scheduleWakeRetry(); }
+                    } finally {
+                        wakeRequest = null;
+                        if (token !== wakeGeneration && wantsWakeLock()) scheduleWakeRetry();
+                    }
+                });
+                return wakeRequest;
             }
             function releaseWakeLock() {
                 ++wakeGeneration;
+                clearTimeout(wakeRetry); wakeRetry = null; wakeRetryCount = 0;
                 const lock = wakeLock; wakeLock = null;
                 if (lock && !lock.released) lock.release().catch(() => {});
+                updateWakeStatus();
             }
+            $('retryWake').addEventListener('click', () => { wakeRetryCount = 0; clearTimeout(wakeRetry); wakeRetry = null; requestWakeLock(); });
+            window.addEventListener('focus', () => { wakeRetryCount = 0; requestWakeLock(); });
+            window.addEventListener('pageshow', () => { wakeRetryCount = 0; requestWakeLock(); });
             function cancelSpeech() {
                 ++generation;
                 clearTimeout(speechWatchdog); speechWatchdog = null;
@@ -817,6 +968,7 @@
             }
             function stopRecitation(message = '已停止 · 可重新開始', awaitingDedication = false) {
                 dedicationPending = awaitingDedication;
+                oneMoreActive = false;
                 clearTimeout(roundTimer); roundTimer = null;
                 cancelSpeech();
                 mode = 'idle'; queue = []; lineIndex = 0; waitRemaining = 0;
@@ -827,7 +979,7 @@
             }
             function beginRound() {
                 ensureDate();
-                if (state.settings.target && state.daily.counts[state.settings.selected] >= state.settings.target) {
+                if (!oneMoreActive && state.settings.target && state.daily.counts[state.settings.selected] >= state.settings.target) {
                     stopRecitation('今日功課圓滿'); toast('功課圓滿　隨喜讚歎 🙏'); return;
                 }
                 renderReader();
@@ -878,9 +1030,12 @@
                 const id = state.settings.selected;
                 state.counters[id] = Math.min(Number.MAX_SAFE_INTEGER, state.counters[id] + 1);
                 state.daily.counts[id] = Math.min(Number.MAX_SAFE_INTEGER, state.daily.counts[id] + 1);
+                state.history[state.daily.date] = { ...state.daily.counts };
+                if (state.settings.haptics && document.visibilityState === 'visible' && navigator.vibrate) { try { navigator.vibrate(35); } catch (error) { /* Optional on supported devices. */ } }
                 save(); renderCounts(true);
+                const extraRound = oneMoreActive;
                 const reached = state.settings.target && state.daily.counts[id] >= state.settings.target;
-                if (reached || !state.settings.loop) {
+                if (extraRound || reached || !state.settings.loop) {
                     stopRecitation(reached ? '今日功課圓滿 · 按停止誦讀迴向' : '一遍圓滿 · 按停止誦讀迴向', true);
                     toast(reached ? '功課圓滿　隨喜讚歎 🙏' : '誦持一遍，已為你記錄 🙏'); return;
                 }
@@ -904,11 +1059,16 @@
                 dedicationPending = false;
                 cancelSpeech(); $('dedication').hidden = true; beginRound();
             });
+            $('oneMore').addEventListener('click', () => {
+                if (mode !== 'idle' || !state.settings.target || state.daily.counts[state.settings.selected] < state.settings.target || !checkVoice()) return;
+                cancelSpeech(); dedicationPending = false; oneMoreActive = true;
+                $('dedication').hidden = true; beginRound();
+            });
             $('stop').addEventListener('click', stopAndDedicate);
             $('pause').addEventListener('click', () => {
                 if (mode === 'paused') {
                     ensureDate();
-                    if (state.settings.target && state.daily.counts[state.settings.selected] >= state.settings.target) {
+                    if (!oneMoreActive && state.settings.target && state.daily.counts[state.settings.selected] >= state.settings.target) {
                         stopRecitation('今日功課圓滿'); toast('功課圓滿　隨喜讚歎 🙏'); return;
                     }
                     if (!checkVoice()) return;
@@ -924,7 +1084,8 @@
 
             function applySetting(key, value) {
                 state.settings[key] = value;
-                updateOutputs(); applyAppearance(); renderCounts();
+                updateOutputs(); applyAppearance(); renderCounts(); updateControls();
+                if (key === 'keepAwake') { if (value) { wakeRetryCount = 0; requestWakeLock(); } else releaseWakeLock(); }
                 if (key === 'opening' && mode === 'idle') renderReader();
                 if (key === 'dedicationTarget' && mode !== 'dedicating' && !$('dedication').hidden) showDedication();
                 save();
@@ -936,19 +1097,44 @@
             }
             $('loop').addEventListener('change', event => changeLoop(event.target.checked));
             $('loopQuick').addEventListener('change', event => changeLoop(event.target.checked));
-            for (const key of ['opening']) $(key).addEventListener('change', event => applySetting(key, event.target.checked));
+            for (const key of ['opening', 'keepAwake', 'elderly', 'haptics']) $(key).addEventListener('change', event => applySetting(key, event.target.checked));
             for (const key of ['delay', 'rate', 'fontSize', 'photoSize']) $(key).addEventListener('input', event => applySetting(key, Number(event.target.value)));
             $('target').addEventListener('change', event => applySetting('target', Number(event.target.value)));
             $('dedicationTarget').addEventListener('input', event => applySetting('dedicationTarget', event.target.value.slice(0, 80)));
+            $('dedicationStyle').addEventListener('change', event => {
+                state.dedicationStyles[state.settings.selected] = event.target.value;
+                if (mode !== 'dedicating' && !$('dedication').hidden) showDedication();
+                save();
+            });
             $('voice').addEventListener('change', event => { state.settings.voice = event.target.value; save(); refreshVoices(); });
             $('refreshVoices').addEventListener('click', () => { refreshVoices(); toast(voices.length ? `已找到 ${voices.length} 個粵語聲音。` : '未找到粵語聲音，請先在裝置設定下載。'); });
             $('sutraSelect').addEventListener('change', event => {
                 stopRecitation('靜心，準備誦持');
                 state.settings.selected = event.target.value;
                 $('dedication').hidden = true;
-                ensureDate(); renderReader(); renderCounts(); save();
+                ensureDate(); updateOutputs(); renderReader(); renderCounts(); updateControls(); save();
             });
 
+            document.addEventListener('keydown', event => {
+                if (event.repeat || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+                const target = event.target;
+                if (target.closest('input, textarea, select, button, summary, a, [contenteditable="true"]') || mode === 'meditating' || settingsOpen) return;
+                if (event.code === 'Space' || event.key === ' ') {
+                    event.preventDefault();
+                    if (mode === 'idle') $('start').click();
+                    else if (['reading', 'waiting', 'paused'].includes(mode)) $('pause').click();
+                } else if (['ArrowUp', 'ArrowDown'].includes(event.key) && target.closest('#reader')) {
+                    event.preventDefault();
+                    if (mode === 'dedicating') return;
+                    if (mode === 'waiting' || (mode === 'paused' && pausedStage === 'waiting')) return;
+                    if (mode === 'reading') { browsingLine = lineIndex; $('pause').click(); }
+                    const lines = [...$('reader').querySelectorAll('.sutra-line')];
+                    if (!lines.length) return;
+                    const next = Math.max(0, Math.min(lines.length - 1, browsingLine + (event.key === 'ArrowDown' ? 1 : -1)));
+                    browsingLine = next;
+                    highlight(lines[next].dataset.line);
+                }
+            });
             function readFile(file, asPhoto = false) {
                 return new Promise((resolve, reject) => {
                     const reader = new FileReader();
