@@ -134,7 +134,7 @@
         .daily > summary span { margin-left: auto; margin-right: 12px; font: 11px/1.6 -apple-system, sans-serif; color: var(--muted); }
         .daily-list { padding-bottom: 18px; }
         .daily-list > span { width: 100%; display: flex; justify-content: space-between; gap: 12px; }
-        .reader-photo { grid-column: 1 / -1; margin: 8px auto 3px; text-align: center; max-height: min(24dvh, 240px); overflow: hidden; }
+        .reader-photo { grid-column: 1 / -1; margin: 5px auto 3px; text-align: center; max-width: 100%; }
         .practice:has(.reader-photo) .practice-top { max-height: 42dvh; overflow-y: auto; scrollbar-width: thin; }
         .month-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 0; }
         .month-toolbar button { padding: 7px 12px; }
@@ -151,13 +151,11 @@
         :root[data-elder="true"] .setting-title, :root[data-elder="true"] .hint { font-size: 15px; }
         .shortcut-help { font-size: 11px; color: var(--muted); margin: 10px 0 0; }
         #wakeStatus { font-size: 12px; color: var(--muted); }
-        @media (max-height: 620px) { .reader-photo { max-height: 100px; } .reader-photo img { max-height: 100px; } }
-        .reader-photo img { display: block; height: min(var(--photo-size, 120px), 24dvh); max-width: 100%; width: auto; object-fit: contain; margin: 0 auto; border-radius: 14px; }
+        .reader-photo img { display: block; width: var(--photo-width, 80px); height: var(--photo-height, 80px); max-width: 100%; object-fit: contain; margin: 0 auto; border-radius: 12px; }
         .photo-actions { display: flex; gap: 8px; flex-wrap: wrap; }
         .photo-actions button { flex: 1; }
         .count-label { white-space: nowrap; }
         #roundCount { overflow-wrap: anywhere; }
-        @media (max-height: 480px) { .reader-photo img { height: min(var(--photo-size, 120px), 100px); } }
         .section-title { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
         .section-title h2 { font: 400 17px/1.5 var(--serif); margin: 0; }
         .section-title span { color: var(--muted); font-size: 11px; }
@@ -337,8 +335,8 @@
                     <div class="photo-actions"><button id="uploadPhoto" type="button">上傳照片</button><button id="removePhoto" type="button" disabled>移除照片</button></div>
                     <input id="photoUpload" type="file" accept="image/png,image/jpeg,image/webp" aria-label="選擇誦經照片" hidden>
                     <label class="setting-title" for="photoSize" style="margin-top:12px">照片大小<output id="photoSizeValue" for="photoSize"></output></label>
-                    <input id="photoSize" type="range" min="60" max="240" step="10">
-                    <p class="hint">照片置於念珠上方，不是背景。保留原比例，支援 PNG、JPEG、WebP，上限 2 MB；只儲存在此裝置。</p>
+                    <input id="photoSize" type="range" min="40" max="120" step="10">
+                    <p class="hint">照片置於念珠上方，預設 80px 高，隨螢幕自動縮小、不裁切。支援 PNG、JPEG、WebP（原檔上限 12 MB），在本機縮至最長邊 640px、200KB 以內再保存。</p>
                 </div>
                 <div class="setting"><div class="setting-title">資料備份</div><div class="button-row"><button id="exportData" type="button">匯出備份</button><button id="importButton" type="button">匯入備份</button></div><input id="importData" type="file" accept="application/json,.json" hidden><p class="hint">備份包含設定、照片、各經典記錄及迴向對象。匯入會取代現有資料。清除瀏覽器資料會刪除本機記錄，建議定期備份。</p></div>
                 <p class="hint">此頁不連接伺服器。系統語音可能需先下載；選用「裝置內建」聲音可離線誦讀。切換程式或鎖屏時，本頁不會主動停止語音；能否持續播放由系統決定，離線 HTML 無法保證背景播放。螢幕常亮僅在瀏覽器支援時啟用。</p>
@@ -480,7 +478,7 @@
     "移除照片": "Remove photo",
     "選擇誦經照片": "Choose a practice photo",
     "照片大小": "Photo size",
-    "照片置於念珠上方，不是背景。保留原比例，支援 PNG、JPEG、WebP，上限 2 MB；只儲存在此裝置。": "Shown above the beads, never as a background. Keeps its proportions. PNG, JPEG or WebP, up to 2 MB. Stored only on this device.",
+    "照片置於念珠上方，預設 80px 高，隨螢幕自動縮小、不裁切。支援 PNG、JPEG、WebP（原檔上限 12 MB），在本機縮至最長邊 640px、200KB 以內再保存。": "Shown above the beads at 80px by default, scaled down to fit without cropping. PNG, JPEG or WebP up to 12 MB. Resized locally to a maximum 640px edge and 200 KB before saving.",
     "資料備份": "Backup",
     "匯出備份": "Export backup",
     "匯入備份": "Import backup",
@@ -575,11 +573,14 @@
     "已取消讀取檔案。": "File reading was cancelled.",
     "照片內容無法辨識。": "The photo could not be decoded.",
     "照片已損壞或格式不受支援。": "The photo is damaged or its format is unsupported.",
-    "請選擇不超過 2 MB 的 PNG、JPEG 或 WebP 照片。": "Choose a PNG, JPEG or WebP photo up to 2 MB.",
+    "請選擇不超過 12 MB 的 PNG、JPEG 或 WebP 照片。": "Choose a PNG, JPEG or WebP photo up to 12 MB.",
+    "照片像素過大，請先縮小至 4800 萬像素以內。": "The photo is too large to process. Reduce it to 48 megapixels or less.",
+    "此瀏覽器無法縮小照片。": "This browser could not resize the photo.",
+    "照片未能壓縮至合適大小，請選擇較小檔案。": "The photo could not be compressed enough. Choose a smaller file.",
     "照片格式或大小不符。": "The photo format or size is invalid.",
     "照片格式或大小不符，請使用本程式匯出的備份。": "Invalid photo format or size. Use a backup exported by this app.",
     "儲存空間不足，未套用照片。請選擇較小檔案。": "Not enough storage. The photo was not applied. Choose a smaller file.",
-    "照片已加入，可調整大小；沒有上傳至伺服器。": "Photo added. You can resize it. Nothing was uploaded to a server.",
+    "照片已自動縮小及壓縮，只儲存在此裝置。": "Photo resized and compressed automatically. Stored only on this device.",
     "照片已移除。": "Photo removed.",
     "已建立備份，請在瀏覽器的下載項目或分享選單儲存。": "Backup created. Save it from the browser's downloads or share menu.",
     "備份檔案過大，請選擇本程式匯出的 JSON 檔案（上限 4 MB）。": "Backup too large. Choose an exported JSON backup up to 4 MB.",
@@ -627,17 +628,19 @@
             const STORAGE_KEY = 'guanyin-recitation-v1';
             const APP_ID = 'guanyin-recitation';
             const MAX_BACKUP_BYTES = 4 * 1024 * 1024;
-            const MAX_PHOTO_BYTES = 2 * 1024 * 1024;
+            const MAX_PHOTO_BYTES = 2 * 1024 * 1024; // Compatibility limit for older backups.
+            const MAX_PHOTO_INPUT_BYTES = 12 * 1024 * 1024;
+            const PHOTO_STORAGE_TARGET = 200 * 1024;
             const OPENING = ['無上甚深微妙法，', '百千萬劫難遭遇。', '我今見聞得受持，', '願解如來真實義。'];
             const DEFAULTS = {
                 theme: 'warm', selected: 'heart', dedicationTarget: '一切眾生', target: 0,
                 loop: true, opening: true, delay: 3, rate: 1, voice: '', fontSize: 17,
-                photo: '', photoSize: 120, keepAwake: true, elderly: false, haptics: false, pronunciationHints: true, uiLanguage: 'zh-Hant'
+                photo: '', photoSize: 80, keepAwake: true, elderly: false, haptics: false, pronunciationHints: true, uiLanguage: 'zh-Hant'
             };
             const SELECTS = {
                 uiLanguage: ['zh-Hant', 'en'], theme: ['warm', 'ink', 'blue'], selected: IDS, target: [0, 3, 7, 21, 49, 108]
             };
-            const RANGES = { delay: [0, 10], rate: [.6, 1.5], fontSize: [17, 36], photoSize: [60, 240] };
+            const RANGES = { delay: [0, 10], rate: [.6, 1.5], fontSize: [17, 36], photoSize: [40, 120] };
             const synth = window.speechSynthesis;
             const speechSupported = Boolean(synth && window.SpeechSynthesisUtterance);
             const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -752,16 +755,17 @@
                 return !Number.isNaN(date.getTime()) && dateKey(date) === key;
             }
             function zeroCounts() { return Object.fromEntries(IDS.map(id => [id, 0])); }
-            function freshState() { return { app: APP_ID, version: 4, settings: { ...DEFAULTS }, counters: zeroCounts(), daily: { date: localDate(), counts: zeroCounts() }, history: {}, dedicationStyles: {} }; }
+            function freshState() { return { app: APP_ID, version: 5, settings: { ...DEFAULTS }, counters: zeroCounts(), daily: { date: localDate(), counts: zeroCounts() }, history: {}, dedicationStyles: {} }; }
             function validPhoto(value) {
                 return typeof value === 'string' && (value === '' || (value.length <= Math.ceil(MAX_PHOTO_BYTES / 3) * 4 + 100 && /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(value)));
             }
             function validateState(data) {
-                if (!data || typeof data !== 'object' || data.app !== APP_ID || ![1, 2, 3, 4].includes(data.version) || !data.settings || !data.counters || !data.daily || !data.daily.counts) throw new Error('備份格式不符，請選擇由本程式匯出的備份。');
+                if (!data || typeof data !== 'object' || data.app !== APP_ID || ![1, 2, 3, 4, 5].includes(data.version) || !data.settings || !data.counters || !data.daily || !data.daily.counts) throw new Error('備份格式不符，請選擇由本程式匯出的備份。');
                 const clean = freshState();
                 for (const [key, fallback] of Object.entries(DEFAULTS)) {
                     if (!Object.hasOwn(data.settings, key)) continue;
-                    const value = data.settings[key];
+                    let value = data.settings[key];
+                    if (key === 'photoSize' && data.version < 5 && typeof value === 'number' && value >= 60 && value <= 240) value = Math.min(value, 80);
                     if (SELECTS[key]) {
                         if (!SELECTS[key].includes(value)) throw new Error('備份內有無效的設定選項。');
                     } else if (RANGES[key]) {
@@ -858,7 +862,7 @@
                 document.documentElement.dataset.theme = s.theme;
                 document.documentElement.style.setProperty('--sutra-size', `${s.elderly ? Math.max(26, s.fontSize) : s.fontSize}px`);
                 document.documentElement.dataset.elder = String(s.elderly);
-                document.documentElement.style.setProperty('--photo-size', `${s.photoSize}px`);
+                fitReaderPhoto();
                 $('removePhoto').disabled = !s.photo;
                 $('photoSize').disabled = !s.photo;
                 document.querySelector('meta[name="theme-color"]').content = { warm: '#f2ead8', ink: '#181c1c', blue: '#e4eef2' }[s.theme];
@@ -960,6 +964,18 @@
                 p.dataset.line = key;
                 return p;
             }
+            function fitReaderPhoto() {
+                const image = document.querySelector('.reader-photo img');
+                if (!image || !state) return;
+                const height = window.visualViewport?.height || window.innerHeight;
+                const top = document.querySelector('.practice-top');
+                const maxWidth = Math.min(200, Math.max(80, top.clientWidth - 32));
+                const maxHeight = Math.min(state.settings.photoSize, Math.max(40, height * (height < 480 ? .11 : .13)), state.settings.elderly ? 80 : 120);
+                const ratio = image.naturalWidth && image.naturalHeight ? image.naturalWidth / image.naturalHeight : 1;
+                const fittedHeight = Math.min(maxHeight, maxWidth / ratio);
+                image.style.setProperty('--photo-height', `${fittedHeight}px`);
+                image.style.setProperty('--photo-width', `${fittedHeight * ratio}px`);
+            }
             function syncReaderPhoto() {
                 const existing = document.querySelector('.practice-top .reader-photo');
                 if (!state.settings.photo) { if (existing) existing.remove(); return; }
@@ -967,10 +983,14 @@
                 figure.className = 'reader-photo';
                 const image = figure.querySelector('img') || document.createElement('img');
                 image.alt = '誦經照片';
+                image.onload = fitReaderPhoto;
                 if (image.getAttribute('src') !== state.settings.photo) image.src = state.settings.photo;
                 if (!image.isConnected) figure.append(image);
                 if (!existing) $('mala').before(figure);
+                fitReaderPhoto();
             }
+            window.addEventListener('resize', fitReaderPhoto);
+            window.visualViewport?.addEventListener('resize', fitReaderPhoto);
             function renderReader() {
                 const sutra = selectedSutra();
                 const fragment = document.createDocumentFragment();
@@ -1421,14 +1441,47 @@
                     if (asPhoto) reader.readAsDataURL(file); else reader.readAsText(file, 'UTF-8');
                 });
             }
-            function verifyPhoto(data) {
-                if (!data) return Promise.resolve();
-                return new Promise((resolve, reject) => {
-                    const image = new Image();
-                    image.onload = () => image.naturalWidth && image.naturalHeight ? resolve() : reject(new Error('照片內容無法辨識。'));
-                    image.onerror = () => reject(new Error('照片已損壞或格式不受支援。'));
-                    image.src = data;
+            async function compactPhoto(data) {
+                const image = await new Promise((resolve, reject) => {
+                    const decoded = new Image();
+                    decoded.onload = () => resolve(decoded);
+                    decoded.onerror = () => reject(new Error('照片已損壞或格式不受支援。'));
+                    decoded.src = data;
                 });
+                const width = image.naturalWidth; const height = image.naturalHeight;
+                if (!width || !height) throw new Error('照片內容無法辨識。');
+                if (width * height > 48000000) throw new Error('照片像素過大，請先縮小至 4800 萬像素以內。');
+                const factor = Math.min(1, 640 / Math.max(width, height));
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.max(1, Math.round(width * factor));
+                canvas.height = Math.max(1, Math.round(height * factor));
+                const context = canvas.getContext('2d');
+                if (!context) throw new Error('此瀏覽器無法縮小照片。');
+                const bytes = value => Math.floor((value.length - value.indexOf(',') - 1) * 3 / 4);
+                const paint = () => {
+                    context.clearRect(0, 0, canvas.width, canvas.height);
+                    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+                };
+                paint();
+                let result = canvas.toDataURL('image/webp', .78);
+                if (bytes(result) > PHOTO_STORAGE_TARGET) {
+                    // A solid matte preserves transparent source content when JPEG is needed.
+                    for (const quality of [.78, .62, .46]) {
+                        context.fillStyle = '#fff9ec'; context.fillRect(0, 0, canvas.width, canvas.height);
+                        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+                        result = canvas.toDataURL('image/jpeg', quality);
+                        if (bytes(result) <= PHOTO_STORAGE_TARGET) break;
+                    }
+                }
+                if (bytes(result) > PHOTO_STORAGE_TARGET) {
+                    canvas.width = Math.max(1, Math.round(canvas.width / 2));
+                    canvas.height = Math.max(1, Math.round(canvas.height / 2));
+                    context.fillStyle = '#fff9ec'; context.fillRect(0, 0, canvas.width, canvas.height);
+                    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+                    result = canvas.toDataURL('image/jpeg', .6);
+                }
+                if (!validPhoto(result) || bytes(result) > PHOTO_STORAGE_TARGET) throw new Error('照片未能壓縮至合適大小，請選擇較小檔案。');
+                return result;
             }
             $('uploadPhoto').addEventListener('click', () => $('photoUpload').click());
             $('photoUpload').addEventListener('change', async event => {
@@ -1436,15 +1489,14 @@
                 if (!file) return;
                 const operation = ++photoOperation;
                 try {
-                    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > MAX_PHOTO_BYTES) throw new Error('請選擇不超過 2 MB 的 PNG、JPEG 或 WebP 照片。');
-                    const data = await readFile(file, true);
-                    if (!validPhoto(data)) throw new Error('照片格式或大小不符。');
-                    await verifyPhoto(data);
+                    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > MAX_PHOTO_INPUT_BYTES) throw new Error('請選擇不超過 12 MB 的 PNG、JPEG 或 WebP 照片。');
+                    const source = await readFile(file, true);
+                    const data = await compactPhoto(source);
                     if (operation !== photoOperation) return;
                     const previous = state.settings.photo;
                     state.settings.photo = data;
                     if (!save()) { state.settings.photo = previous; toast('儲存空間不足，未套用照片。請選擇較小檔案。'); return; }
-                    applyAppearance(); syncReaderPhoto(); toast('照片已加入，可調整大小；沒有上傳至伺服器。');
+                    applyAppearance(); syncReaderPhoto(); toast('照片已自動縮小及壓縮，只儲存在此裝置。');
                 } catch (error) { if (operation === photoOperation) toast(error.message); }
             });
             $('removePhoto').addEventListener('click', () => {
@@ -1468,7 +1520,7 @@
                 try {
                     if (file.size > MAX_BACKUP_BYTES) throw new Error('備份檔案過大，請選擇本程式匯出的 JSON 檔案（上限 4 MB）。');
                     const imported = validateState(JSON.parse(await readFile(file)));
-                    await verifyPhoto(imported.settings.photo);
+                    if (imported.settings.photo) imported.settings.photo = await compactPhoto(imported.settings.photo);
                     if (mode === 'meditating') { toast('靜坐期間不會匯入資料。請返回誦經後重新匯入。'); return; }
                     if (!window.confirm(translate('匯入會取代此裝置的全部設定、累計遍數及今日功課，並停止目前誦讀。確定匯入？'))) return;
                     // Persist before replacing live state: a failed import never destroys current data.
