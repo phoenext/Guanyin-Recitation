@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#f2ead8">
+    <meta name="color-scheme" content="light dark">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; font-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta name="description" content="觀音誦經：離線經文、粵語誦持、念珠計數、靜坐與迴向。所有資料只留在此裝置。">
+    <title>觀音誦經 · 凈念 · 誦持 · 迴向</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --paper: #f2ead8;
+            --ink: #362e22;
+            --muted: #75664c;
+            --gold: #84621f;
+            --gold-bright: #bb9343;
+            --line: #d7c5a0;
+            --card: rgba(255, 251, 239, .89);
+            --solid: #fff9ec;
+            --wash: rgba(132, 98, 31, .09);
+            --button-ink: #fffdf6;
+            --shadow: 0 12px 44px rgba(63, 44, 17, .07);
+            --serif: "Songti TC", "Noto Serif CJK TC", "PMingLiU", "MingLiU", "STSong", serif;
+            --ease: .3s cubic-bezier(.22, .61, .36, 1);
+            --sutra-size: 23px;
+        }
+        :root[data-theme="ink"] {
+            color-scheme: dark;
+            --paper: #181c1c;
+            --ink: #ede5d5;
+            --muted: #b6ad9b;
+            --gold: #d5b66f;
+            --gold-bright: #e3c17a;
+            --line: #55503e;
+            --card: rgba(29, 34, 34, .92);
+            --solid: #242a29;
+            --wash: rgba(213, 182, 111, .12);
+            --button-ink: #24271e;
+            --shadow: 0 12px 44px rgba(0, 0, 0, .2);
+        }
+        :root[data-theme="blue"] {
+            color-scheme: light;
+            --paper: #e4eef2;
+            --ink: #263e4a;
+            --muted: #526b76;
+            --gold: #346a82;
+            --gold-bright: #5c91a7;
+            --line: #b5cdd6;
+            --card: rgba(245, 252, 255, .91);
+            --solid: #f4fbfe;
+            --wash: rgba(52, 106, 130, .09);
+            --button-ink: #fff;
+            --shadow: 0 12px 44px rgba(23, 66, 84, .07);
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+        body {
+            margin: 0; background: var(--paper); color: var(--ink);
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
+            font-size: 15px; line-height: 1.7; transition: background-color var(--ease), color var(--ease);
+            min-width: 280px; -webkit-tap-highlight-color: transparent;
+        }
+        button, input, select { font: inherit; }
+        button, select, input[type="text"], input[type="file"] { min-height: 48px; }
+        button, select { cursor: pointer; }
+        button { touch-action: manipulation; }
+        button, select, input[type="text"] {
+            border: 1px solid var(--line); border-radius: 14px; color: var(--ink);
+            background: var(--solid); transition: background-color var(--ease), border-color var(--ease), opacity var(--ease), transform var(--ease);
+        }
+        button { padding: 10px 16px; }
+        button:hover:not(:disabled) { background: var(--wash); border-color: var(--gold); }
+        button:active:not(:disabled) { transform: translateY(1px); }
+        button:disabled, select:disabled { opacity: .45; cursor: not-allowed; }
+        :focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
+        input[type="range"] { accent-color: var(--gold); min-height: 44px; width: 100%; cursor: pointer; }
+        input[type="text"], select { width: 100%; padding: 10px 14px; }
+        select { padding-right: 34px; text-overflow: ellipsis; }
+        input[type="file"] { display: block; width: 100%; max-width: 100%; padding: 8px 0; font-size: 13px; color: var(--muted); }
+        input[type="file"]::file-selector-button { min-height: 44px; padding: 8px 12px; margin-right: 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--solid); color: var(--ink); cursor: pointer; }
+        [hidden] { display: none !important; }
+        .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+        #background { position: fixed; inset: -16px; z-index: -3; background-position: center; background-size: cover; background-repeat: no-repeat; pointer-events: none; }
+        #shade { position: fixed; inset: 0; z-index: -2; background: #11150f; opacity: .12; pointer-events: none; }
+        .page { width: min(100% - 32px, 720px); margin: 0 auto; padding: max(30px, env(safe-area-inset-top)) 0 24px; }
+        .masthead { position: relative; text-align: center; padding: 0 52px 26px; }
+        .emblem { width: 84px; height: 102px; color: var(--gold); margin: 0 auto 8px; display: block; }
+        h1 { font: 400 clamp(32px, 7vw, 42px)/1.35 var(--serif); letter-spacing: .16em; margin: 0 0 8px .16em; }
+        .subtitle { color: var(--muted); font-family: var(--serif); font-size: 14px; letter-spacing: .22em; margin: 0; }
+        .settings-toggle { position: absolute; right: 0; top: 16px; width: 52px; min-height: 62px; padding: 8px 4px; border-color: transparent; background: var(--card); font-size: 11px; }
+        .settings-toggle svg { display: block; width: 22px; height: 22px; margin: 0 auto 3px; }
+        .card { background: var(--card); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+        .practice { overflow: hidden; }
+        .practice-top { padding: 24px 28px 20px; }
+        .selector-label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 6px; }
+        #sutraSelect { font-family: var(--serif); font-size: 19px; background-color: var(--solid); }
+        .counts { display: flex; justify-content: center; align-items: baseline; gap: 9px; padding-top: 20px; }
+        #roundCount { font: 400 56px/1.15 var(--serif); font-variant-numeric: tabular-nums; color: var(--gold); }
+        .count-label { color: var(--muted); font-family: var(--serif); }
+        .target-line { text-align: center; color: var(--muted); font-size: 12px; margin: 6px 0 0; }
+        .mala { display: flex; align-items: center; justify-content: center; gap: clamp(5px, 1.8vw, 11px); margin: 21px auto 10px; }
+        .bead { width: clamp(13px, 3.6vw, 19px); height: clamp(13px, 3.6vw, 19px); flex: 0 0 auto; border: 1px solid var(--line); border-radius: 50%; background: var(--wash); position: relative; transition: background var(--ease), box-shadow var(--ease); }
+        .bead + .bead::before { content: ""; position: absolute; height: 1px; width: 12px; background: var(--line); left: -12px; top: 50%; z-index: -1; }
+        .bead.filled { border-color: var(--gold); background: radial-gradient(circle at 35% 30%, var(--gold-bright), var(--gold)); box-shadow: 0 0 9px var(--wash); }
+        .bead.new { animation: bead-pulse .8s ease-out; }
+        .mala-caption { text-align: center; font-size: 11px; color: var(--muted); margin: 0; }
+        .reading-header { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 12px 28px; font-size: 12px; color: var(--muted); }
+        .status-dot { width: 6px; height: 6px; background: var(--gold); border-radius: 50%; flex: 0 0 auto; }
+        #readingStatus { flex: 1; }
+        #lineProgress { font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .reader { height: min(48dvh, 440px); min-height: 250px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; padding: 28px 24px 36px; scroll-behavior: smooth; }
+        .reader h2 { font: 400 23px/1.6 var(--serif); text-align: center; margin: 0 0 5px; letter-spacing: .08em; }
+        .attribution { text-align: center; font-size: 11px; color: var(--muted); margin: 0 0 22px; }
+        .sutra-line { font: 400 var(--sutra-size)/2 var(--serif); letter-spacing: .07em; padding: 4px 12px; border-radius: 10px; margin: 2px 0; border-inline-start: 2px solid transparent; overflow-wrap: anywhere; transition: background-color var(--ease), color var(--ease), border-color var(--ease); }
+        .sutra-line.active { background: var(--wash); border-inline-start-color: var(--gold); color: var(--gold); }
+        .opening { margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+        .opening .sutra-line { font-size: max(18px, calc(var(--sutra-size) - 5px)); line-height: 1.7; padding-block: 2px; }
+        .opening-label { margin: 0 12px 7px; color: var(--muted); font-size: 12px; }
+        .text-note { color: var(--muted); font-size: 12px; margin: 20px 12px 0; }
+        .controls { padding: 17px 20px 19px; border-top: 1px solid var(--line); display: grid; grid-template-columns: 1.7fr 1fr 1fr; gap: 9px; background: var(--card); }
+        .controls button { padding-inline: 8px; font-size: 14px; }
+        .primary { background: var(--gold); color: var(--button-ink); border-color: var(--gold); }
+        button.primary:hover:not(:disabled) { background: var(--gold-bright); color: var(--button-ink); }
+        .voice-notice { margin: 14px 8px 18px; color: var(--muted); font-size: 12px; text-align: center; }
+        .notice { padding: 12px 16px; background: var(--solid); border: 1px solid var(--line); border-radius: 14px; color: var(--ink); font-size: 13px; margin: 0 0 16px; }
+        .dedication { margin: 18px 0; padding: 27px 20px; text-align: center; animation: dedication-in .55s ease both; }
+        .dedication h2 { font: 400 18px/1.5 var(--serif); letter-spacing: .2em; margin: 0 0 15px; color: var(--gold); }
+        .dedication p { font: 400 17px/2 var(--serif); margin: 0; overflow-wrap: anywhere; }
+        .daily { padding: 20px 24px; }
+        .section-title { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+        .section-title h2 { font: 400 17px/1.5 var(--serif); margin: 0; }
+        .section-title span { color: var(--muted); font-size: 11px; }
+        .daily-list { display: flex; flex-wrap: wrap; gap: 5px 18px; font-size: 12px; color: var(--muted); }
+        .daily-list strong { color: var(--ink); font-weight: 500; margin-left: 6px; font-variant-numeric: tabular-nums; }
+        .privacy { text-align: center; color: var(--muted); font-size: 11px; margin: 20px 0 10px; }
+        footer { text-align: center; color: var(--ink); opacity: .45; font-size: 10px; padding: 4px 0 max(10px, env(safe-area-inset-bottom)); }
+        .settings-shell { max-height: 0; overflow: hidden; visibility: hidden; transition: max-height .3s cubic-bezier(.22,.61,.36,1), visibility .3s; }
+        .settings-shell.open { visibility: visible; }
+        .settings { margin: 0 0 20px; padding: 23px; }
+        .settings-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+        .settings-heading h2 { font: 400 22px/1.5 var(--serif); margin: 0; }
+        .settings-heading button { min-width: 48px; padding: 7px; background: transparent; }
+        .setting { padding: 17px 0; border-top: 1px solid var(--line); }
+        .setting-title { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 9px; font-size: 14px; }
+        .setting-title output { font-size: 12px; color: var(--gold); white-space: nowrap; }
+        .hint { margin: 7px 0 0; color: var(--muted); font-size: 11px; line-height: 1.8; }
+        .theme-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+        .theme-option { padding: 12px 5px; font-size: 12px; }
+        .theme-option::before { content: ""; width: 15px; height: 15px; display: inline-block; vertical-align: -3px; margin-right: 6px; border: 1px solid #99835c; border-radius: 50%; background: #f2ead8; }
+        .theme-option[data-theme="ink"]::before { background: #252c2c; }
+        .theme-option[data-theme="blue"]::before { background: #d7eaf2; border-color: #6f9caf; }
+        .theme-option[aria-pressed="true"] { border-color: var(--gold); background: var(--wash); box-shadow: inset 0 0 0 1px var(--gold); }
+        .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 15px; }
+        .toggle-row label { flex: 1; cursor: pointer; }
+        .toggle { appearance: none; -webkit-appearance: none; width: 48px; height: 28px; min-width: 48px; background: var(--line); border: 1px solid var(--muted); border-radius: 20px; cursor: pointer; position: relative; margin: 8px 0 8px 8px; transition: background-color var(--ease); }
+        .toggle::after { content: ""; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--solid); transition: transform var(--ease); }
+        .toggle:checked { background: var(--gold); border-color: var(--gold); }
+        .toggle:checked::after { transform: translateX(20px); }
+        .button-row { display: flex; gap: 8px; flex-wrap: wrap; }
+        .button-row button { flex: 1; }
+        .timer-presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        .timer-presets button { font-size: 13px; padding: 8px 3px; }
+        .timer-panel { position: fixed; z-index: 10; inset: 0; background: var(--paper); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px; text-align: center; }
+        .timer-panel .emblem { width: 100px; height: 130px; }
+        .timer-panel h2 { font: 400 26px/1.5 var(--serif); letter-spacing: .15em; margin: 24px 0 6px; }
+        #countdown { font: 400 clamp(64px, 17vw, 96px)/1.6 var(--serif); color: var(--gold); font-variant-numeric: tabular-nums; }
+        .timer-panel p { color: var(--muted); font-family: var(--serif); }
+        #exitTimer { margin-top: 30px; min-width: 160px; }
+        #toast { position: fixed; bottom: max(25px, env(safe-area-inset-bottom)); left: 50%; transform: translate(-50%, 15px); max-width: calc(100% - 36px); width: max-content; background: var(--ink); color: var(--paper); padding: 13px 21px; border-radius: 14px; font-size: 14px; box-shadow: var(--shadow); opacity: 0; pointer-events: none; transition: opacity var(--ease), transform var(--ease); z-index: 20; text-align: center; }
+        #toast.visible { opacity: 1; transform: translate(-50%, 0); }
+        .smoke { position: fixed; bottom: -100px; height: 300px; width: 90px; left: 50%; pointer-events: none; z-index: -1; opacity: .17; filter: blur(9px); }
+        .smoke span { position: absolute; bottom: 0; left: 25px; width: 25px; height: 190px; border-radius: 50%; background: linear-gradient(0deg, transparent, #fff8df, transparent); animation: incense 10s linear infinite; }
+        .smoke span:nth-child(2) { animation-delay: -3.3s; left: 0; }
+        .smoke span:nth-child(3) { animation-delay: -6.6s; left: 50px; }
+        @keyframes bead-pulse { 40% { transform: scale(1.3); box-shadow: 0 0 18px var(--gold-bright); } }
+        @keyframes dedication-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes incense { from { transform: translate(0, 60px) scaleX(.5); opacity: 0; } 25% { opacity: .7; } to { transform: translate(-30px, -330px) scaleX(1.8); opacity: 0; } }
+        @media (max-width: 420px) {
+            .page { width: calc(100% - 24px); padding-top: 24px; }
+            .practice-top { padding: 20px; }
+            .reader { padding: 22px 12px 30px; }
+            .reading-header { padding: 12px 20px; }
+            .controls { padding: 14px 12px; gap: 6px; }
+            .settings { padding: 19px; }
+            .theme-options { gap: 5px; }
+            .theme-option { font-size: 11px; }
+            .theme-option::before { margin-right: 4px; width: 12px; height: 12px; }
+            .dedication p { font-size: 16px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+            .smoke { display: none; }
+        }
+        @media print {
+            #background, #shade, .smoke, .settings-shell, .settings-toggle, .controls, .voice-notice, .timer-panel, #toast { display: none !important; }
+            body { background: white; color: black; }
+            .reader { height: auto; overflow: visible; }
+            .card { border: none; box-shadow: none; background: white; }
+        }
+    </style>
+</head>
+<body>
+    <div id="background" aria-hidden="true"></div>
+    <div id="shade" aria-hidden="true"></div>
+    <div id="smoke" class="smoke" aria-hidden="true" hidden><span></span><span></span><span></span></div>
+    <main class="page" id="mainContent">
+        <header class="masthead">
+            <svg class="emblem" viewBox="0 0 100 120" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+                <circle cx="50" cy="38" r="30" opacity=".32"/><circle cx="50" cy="38" r="23" opacity=".2"/>
+                <path d="M31 53C28 28 35 16 50 13c15 3 22 15 19 40M37 37c0-18 26-18 26 0l-4 15-9 6-9-6zM42 37l5 1m6 0 5-1m-11 9q3 2 6 0M43 29q7-7 14 0M50 21v5M38 55C24 67 29 85 18 94q32 10 64 0C71 85 76 67 62 55M43 58l7 14 7-14M50 72v13m-7-7 7 7 7-7M32 80q-4 9-8 11m44-11q4 9 8 11M25 98q25 9 50 0M50 109c-8-1-15-5-17-10q10-1 17 6 7-7 17-6c-2 5-9 9-17 10z"/>
+            </svg>
+            <h1>觀音誦經</h1>
+            <p class="subtitle">凈念 · 誦持 · 迴向</p>
+            <button id="settingsToggle" class="settings-toggle" aria-expanded="false" aria-controls="settingsPanel" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--solid)"/><circle cx="15" cy="12" r="2" fill="var(--solid)"/><circle cx="9" cy="18" r="2" fill="var(--solid)"/></svg>設定
+            </button>
+        </header>
+        <p id="storageNotice" class="notice" role="status" hidden></p>
+        <noscript><p class="notice">請開啟瀏覽器的 JavaScript，以顯示經文及使用誦讀功能。</p></noscript>
+        <section id="settingsPanel" class="settings-shell" aria-labelledby="settingsHeading" inert>
+            <div class="settings card">
+                <div class="settings-heading"><h2 id="settingsHeading">隨心設定</h2><button id="closeSettings" type="button" aria-label="關閉設定">✕</button></div>
+                <div class="setting">
+                    <div class="setting-title" id="themeLabel">外觀主題</div>
+                    <div class="theme-options" role="group" aria-labelledby="themeLabel">
+                        <button class="theme-option" type="button" data-theme="warm" aria-pressed="true">暖金禪意</button>
+                        <button class="theme-option" type="button" data-theme="ink" aria-pressed="false">墨色暗調</button>
+                        <button class="theme-option" type="button" data-theme="blue" aria-pressed="false">清淨藍調</button>
+                    </div>
+                </div>
+                <div class="setting"><label class="setting-title" for="dedicationTarget">迴向對象</label><input id="dedicationTarget" type="text" maxlength="80" placeholder="一切眾生" autocomplete="off"><p class="hint">可填寫祖先、家人或心中所念之人；留空即迴向一切眾生。</p></div>
+                <div class="setting"><label class="setting-title" for="target">功課目標</label><select id="target"><option value="0">不限遍數</option><option value="3">每日 3 遍</option><option value="7">每日 7 遍</option><option value="21">每日 21 遍</option><option value="49">每日 49 遍</option><option value="108">每日 108 遍</option></select><p class="hint">以目前經典的今日遍數計算，完成目標即停止。不限遍數仍預設只讀一遍。</p></div>
+                <div class="setting"><div class="toggle-row"><label for="loop">誦讀模式<span class="hint" style="display:block">開啟連續循環；關閉則讀完一遍停止。</span></label><input class="toggle" id="loop" type="checkbox" role="switch"></div></div>
+                <div class="setting"><div class="toggle-row"><label for="opening">開經偈<span class="hint" style="display:block">每遍經文開始前，先誦開經偈。</span></label><input class="toggle" id="opening" type="checkbox" role="switch"></div></div>
+                <div class="setting"><div class="setting-title">靜坐計時</div><div class="timer-presets" role="group" aria-label="靜坐時長"><button type="button" data-minutes="5">5 分鐘</button><button type="button" data-minutes="10">10 分鐘</button><button type="button" data-minutes="15">15 分鐘</button><button type="button" data-minutes="30">30 分鐘</button></div><p class="hint">開始靜坐會停止誦讀；時間到以粵語提示。鎖屏或切換程式可能令提示延後至返回時播放。</p></div>
+                <div class="setting"><label class="setting-title" for="delay">讀完間隔<output id="delayValue" for="delay"></output></label><input id="delay" type="range" min="0" max="10" step="1"></div>
+                <div class="setting"><label class="setting-title" for="rate">語速<output id="rateValue" for="rate"></output></label><input id="rate" type="range" min="0.6" max="1.5" step="0.1"></div>
+                <div class="setting"><label class="setting-title" for="voice">語音</label><select id="voice" aria-describedby="voiceHint"></select><p class="hint" id="voiceHint">正在尋找裝置的粵語語音…</p><button id="refreshVoices" type="button" style="margin-top:8px">重新偵測語音</button></div>
+                <div class="setting"><label class="setting-title" for="fontSize">字體大小<output id="fontSizeValue" for="fontSize"></output></label><input id="fontSize" type="range" min="18" max="36" step="1"></div>
+                <div class="setting"><label class="setting-title" for="builtin">內建背景</label><select id="builtin"><option value="guanyin">觀音聖像</option><option value="lotus">蓮華法座</option><option value="water">淨水禪心</option><option value="temple">雲山古寺</option></select><p class="hint">四幅原創向量畫已內嵌，毋須下載。</p></div>
+                <div class="setting"><div class="toggle-row"><label for="incense">香菸動畫<span class="hint" style="display:block">三縷淡煙；減少動態效果模式下自動隱藏。</span></label><input class="toggle" id="incense" type="checkbox" role="switch"></div></div>
+                <div class="setting"><label class="setting-title" for="dim">背景明暗<output id="dimValue" for="dim"></output></label><input id="dim" type="range" min="0" max="90" step="1"><p class="hint">數值越高，背景遮罩越暗；閱讀卡片不受影響。</p></div>
+                <div class="setting"><label class="setting-title" for="blur">背景模糊<output id="blurValue" for="blur"></output></label><input id="blur" type="range" min="0" max="12" step="1"></div>
+                <div class="setting"><label class="setting-title" for="position">背景位置</label><select id="position"><option value="center">置中</option><option value="top">置頂</option><option value="bottom">置底</option></select></div>
+                <div class="setting"><label class="setting-title" for="scale">背景縮放</label><select id="scale"><option value="cover">填滿畫面</option><option value="contain">完整顯示</option></select></div>
+                <div class="setting"><div class="setting-title">自訂背景</div><button id="imageUploadButton" type="button">選擇背景圖片</button><input id="imageUpload" type="file" accept="image/png,image/jpeg,image/webp,image/gif" aria-label="選擇背景圖片" hidden><p id="imageHint" class="hint">支援 PNG、JPEG、WebP、GIF，最大 2 MB。圖片只儲存在此瀏覽器，不會上傳。</p><button id="resetBackground" type="button" style="margin-top:8px">重設為內建背景</button></div>
+                <div class="setting"><div class="setting-title">資料備份</div><div class="button-row"><button id="exportData" type="button">匯出備份</button><button id="importButton" type="button">匯入備份</button></div><input id="importData" type="file" accept="application/json,.json" hidden><p class="hint">備份包含設定、各經典累計及今日遍數、迴向對象與自訂圖片。匯入會取代現有資料。清除瀏覽器資料會刪除本機記錄，建議定期備份。</p></div>
+                <p class="hint">此頁不連接伺服器。系統語音可能需先下載；選用「裝置內建」聲音可離線誦讀。保持畫面開啟可減少手機中斷，螢幕常亮僅在瀏覽器支援時啟用。</p>
+            </div>
+        </section>
+        <section class="practice card" aria-label="誦經">
+            <div class="practice-top">
+                <label for="sutraSelect" class="selector-label">選一部經，安住當下</label>
+                <select id="sutraSelect" aria-label="選擇經典"></select>
+                <div class="counts"><span id="roundCount">0</span><span class="count-label">遍誦持</span></div>
+                <p id="targetSummary" class="target-line"></p>
+                <div id="mala" class="mala" role="img" aria-label="十二顆念珠，尚未完成誦持"></div>
+                <p id="malaCaption" class="mala-caption">一遍一珠，念念相續</p>
+            </div>
+            <div class="reading-header"><span class="status-dot" aria-hidden="true"></span><span id="readingStatus" role="status">靜心，準備誦持</span><span id="lineProgress"></span></div>
+            <div id="reader" class="reader" tabindex="0" role="region" aria-label="經文閱讀區"></div>
+            <div class="controls"><button id="start" class="primary" type="button">開始誦讀</button><button id="pause" type="button" disabled>暫停</button><button id="stop" type="button" disabled>停止</button></div>
+        </section>
+        <p id="voiceNotice" class="voice-notice" role="status">正在偵測粵語語音。經文可隨時靜閱。</p>
+        <section id="dedication" class="dedication card" aria-labelledby="dedicationHeading" hidden><h2 id="dedicationHeading">誦持功德 · 至心迴向</h2><p id="dedicationFirst"></p><p>上報四重恩，下濟三途苦。</p><p>若有見聞者，悉發菩提心。</p><p>盡此一報身，同生極樂國。</p></section>
+        <section class="daily card" aria-labelledby="dailyHeading"><div class="section-title"><h2 id="dailyHeading">今日功課</h2><span id="todayDate"></span></div><div id="dailyList" class="daily-list"></div></section>
+        <p class="privacy">經文與記錄留在此處，安心離線使用。</p>
+        <footer>Powered by Phoenext Media</footer>
+    </main>
+    <section id="timerPanel" class="timer-panel" role="dialog" aria-modal="true" aria-labelledby="timerHeading" hidden>
+        <svg class="emblem" viewBox="0 0 100 120" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><circle cx="50" cy="48" r="32" opacity=".3"/><path d="M50 82C29 64 36 42 50 29c14 13 21 35 0 53zM50 82C22 83 12 64 15 49c21 2 32 13 35 33zM50 82c28 1 38-18 35-33-21 2-32 13-35 33zM50 87C22 98 7 85 5 74c20-4 35 0 45 13zm0 0c28 11 43-2 45-13-20-4-35 0-45 13zM25 105h50"/></svg>
+        <h2 id="timerHeading">靜坐片刻</h2><p>放下萬緣，照見此刻。</p><div id="countdown" role="timer" aria-live="off">05:00</div><p id="timerHint">時間到，輕聲提醒。</p><button id="exitTimer" type="button">提早結束</button>
+    </section>
+    <div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+    <script id="sutra-data" type="application/json">
+[
+    {
+        "id": "heart",
+        "title": "心經",
+        "fullTitle": "般若波羅蜜多心經",
+        "attribution": "唐三藏法師玄奘譯",
+        "note": "玄奘漢譯正文全篇，共二百六十字（不計標點）；不含後人序文。依來源重新分行，保留其文字及標點。",
+        "source": "《大正新脩大藏經》T08，no.251，p.848c；玄奘譯正文；維基文庫 https://zh.wikisource.org/wiki/Page%3ASSID-10510986%20%E5%A4%A7%E6%AD%A3%E6%96%B0%E4%BF%AE%20%E5%A4%A7%E8%97%8F%E7%B6%93%20%E7%AC%AC8%E5%8D%B7%C2%B7%E8%88%AC%E8%8B%A5%E9%83%A8%E5%9B%9B.pdf/864 （固定版本 https://zh.wikisource.org/w/index.php?oldid=2569134；古代漢譯經文本身為公有領域）。",
+        "text": "觀自在菩薩，行深般若波羅蜜多時，照見五蘊皆空，度一切苦厄。\n「舍利子！\n色不異空，空不異色，色即是空，空即是色；\n受、想、行、識，亦復如是。\n「舍利子！\n是諸法空相，不生不滅，不垢不淨，不增不減。\n是故，空中無色，無受、想、行、識；\n無眼、耳、鼻、舌、身、意；\n無色、聲、香、味、觸、法；\n無眼界，乃至無意識界；\n無無明，亦無無明盡，乃至無老死，亦無老死盡；\n無苦、集、滅、道；\n無智，亦無得，以無所得故。\n「菩提薩埵，依般若波羅蜜多故，心無罣礙；\n無罣礙故，無有恐怖，遠離顛倒夢想，究竟涅槃。\n三世諸佛，依般若波羅蜜多故，得阿耨多羅三藐三菩提。\n「故知般若波羅蜜多，是大神咒，是大明咒，是無上咒，是無等等咒，能除一切苦，真實不虛。」\n故說般若波羅蜜多咒，即說咒曰：「揭諦揭諦波羅揭諦波羅僧揭諦菩提薩婆訶」"
+    },
+    {
+        "id": "diamond",
+        "title": "金剛經（節錄）",
+        "fullTitle": "金剛般若波羅蜜經（節錄）",
+        "attribution": "姚秦三藏法師鳩摩羅什譯",
+        "note": "通行章節節錄，並非全經，亦非宣稱唯一標準節本。完整選錄：第一〈法會因由〉、第二〈善現啟請〉、第三〈大乘正宗〉、第四〈妙行無住〉、第五〈如理實見〉、第六〈正信希有〉、第十〈莊嚴淨土〉、第二十六〈法身非相〉、第三十二〈應化非真〉。所選各分均保留全文及原次序；未選各分不以省略號代替。分名沿用傳統三十二分科，非原譯經文；不含來源的白話章題說明及開經偈。",
+        "source": "《金剛般若波羅蜜經》鳩摩羅什通行本；維基文庫所載江味農校定本；選第1–6、10、26、32分；維基文庫 https://zh.wikisource.org/wiki/%E9%87%91%E5%89%9B%E8%88%AC%E8%8B%A5%E6%B3%A2%E7%BE%85%E8%9C%9C%E7%B6%93%20%28%E9%B3%A9%E6%91%A9%E7%BE%85%E4%BB%80%29 （固定版本 https://zh.wikisource.org/w/index.php?oldid=14228925；古代漢譯經文本身為公有領域）。",
+        "text": "法會因由分第一\n如是我聞。\n一時，佛在舍衛國祇樹給孤獨園，與大比丘眾千二百五十人俱。\n爾時，世尊食時，著衣持缽，入舍衛大城乞食。\n於其城中，次第乞已，還至本處。\n飯食訖，收衣缽，洗足已，敷座而坐。\n\n善現啟請分第二\n時，長老須菩提，在大眾中，即從座起，偏袒右肩，右膝著地，合掌恭敬。\n而白佛言：「希有世尊！\n如來善護念諸菩薩，善付囑諸菩薩。\n世尊！\n善男子、善女人，發阿耨多羅三藐三菩提心，應云何住？\n云何降伏其心？」\n佛言：「善哉，善哉。\n須菩提！\n如汝所說：如來善護念諸菩薩，善付囑諸菩薩。\n汝今諦聽，當為汝說：善男子、善女人，發阿耨多羅三藐三菩提心，應如是住，如是降伏其心。」\n「唯然，世尊！\n願樂欲聞。」\n\n大乘正宗分第三\n佛告須菩提：「諸菩薩摩訶薩，應如是降伏其心：所有一切眾生之類，若卵生、\n若胎生、若濕生、若化生；\n若有色、若無色；\n若有想、若無想、若非有想非無想，我皆令入無餘涅槃而滅度之。\n如是滅度無量無數無邊眾生，實無眾生得滅度者。\n何以故？\n須菩提！\n若菩薩有我相、人相、眾生相、壽者相，即非菩薩。」\n\n妙行無住分第四\n「復次，須菩提！\n菩薩於法，應無所住，行於布施。\n所謂不住色布施，不住聲、香、味、觸、法布施。\n須菩提！\n菩薩應如是布施，不住於相。\n何以故？\n若菩薩不住相布施。\n其福德不可思量。」\n「須菩提！\n於意云何？\n東方虛空，可思量不？」\n「不也，世尊！」\n「須菩提！\n南、西、北方，四維上下虛空，可思量不？」\n「不也，世尊！」\n「須菩提！\n菩薩無住相布施，福德亦復如是不可思量。\n須菩提！\n菩薩但應如所教住。」\n\n如理實見分第五\n「須菩提。\n於意云何？\n可以身相見如來不？」\n「不也，世尊，不可以身相得見如來。\n何以故？\n如來所說身相，即非身相。」\n佛告須菩提：「凡所有相，皆是虛妄。\n若見諸相非相，即見如來。」\n\n正信希有分第六\n須菩提白佛言：「世尊！\n頗有眾生，得聞如是言說章句，生實信不？」\n佛告須菩提：「莫作是說。\n如來滅後，後五百歲，有持戒修福者，於此章句能生信心，以此為實，\n當知是人不於一佛、二佛、三四五佛而種善根，已於無量千萬佛所種諸善根，\n聞是章句，乃至一念生淨信者，須菩提！\n如來悉知悉見，是諸眾生得如是無量福德。\n何以故？\n是諸眾生無復我相、人相、眾生相、壽者相。」\n「無法相，亦無非法相。\n何以故？\n是諸眾生若心取相，則為著我、人、眾生、壽者。」\n「若取法相，即著我、人、眾生、壽者。\n何以故？\n若取非法相，即著我、人、眾生、壽者。\n是故不應取法，不應取非法。\n以是義故，如來常說：汝等比丘，知我說法，如筏喻者，法尚應捨，何況非法。」\n\n莊嚴淨土分第十\n佛告須菩提：「於意云何？\n如來昔在燃燈佛所，於法有所得不？」\n「不也，世尊！\n如來在燃燈佛所，於法實無所得。」\n「須菩提！\n於意云何？\n菩薩莊嚴佛土不？」\n「不也，世尊！\n何以故？\n莊嚴佛土者，即非莊嚴，是名莊嚴。」\n「是故，須菩提！\n諸菩薩摩訶薩，應如是生清淨心，不應住色生心，不應住聲、香、味、觸、法生心，\n應無所住而生其心。」\n「須菩提！\n譬如有人，身如須彌山王，於意云何？\n是身為大不？」\n須菩提言：「甚大，世尊！\n何以故？\n佛說非身，是名大身。」\n\n法身非相分第二十六\n「須菩提！\n於意云何？\n可以三十二相觀如來不？」\n須菩提言：「如是！\n如是！\n以三十二相觀如來。」\n佛言：「須菩提！\n若以三十二相觀如來者，轉輪聖王則是如來。」\n須菩提白佛言：「世尊！\n如我解佛所說義。\n不應以三十二相觀如來。」\n爾時，世尊而說偈言：「若以色見我，以音聲求我，是人行邪道，不能見如來。」\n\n應化非真分第三十二\n「須菩提！\n若有人以滿無量阿僧祇世界七寶，持用布施；\n若有善男子、善女人，發菩提心者，持於此經，乃至四句偈等，受持讀誦，為人演說，其福勝彼。\n云何為人演說，不取於相，如如不動。\n何以故？」\n「一切有為法，如夢幻泡影，如露亦如電，應作如是觀。」\n佛說是經已，長老須菩提及諸比丘、比丘尼、優婆塞、優婆夷、一切世間天、人、\n阿修羅，聞佛所說，皆大歡喜，信受奉行。"
+    },
+    {
+        "id": "compassion",
+        "title": "大悲咒",
+        "fullTitle": "千手千眼無礙大悲心陀羅尼",
+        "attribution": "唐西天竺沙門伽梵達摩譯本之通行課誦音譯",
+        "note": "通行八十四句全文，每行一句，不含發願文、祈請文或咒後偈。以來源連續咒文分成八十四句；保留「摩麼」「蘇嚧」「波夜摩那」「室皤囉耶」「漫多囉」等用字。各寺院課誦本的音譯字形及分句可能不同。",
+        "source": "《千手千眼觀世音菩薩廣大圓滿無礙大悲心陀羅尼經》之通行課誦咒文；維基文庫 https://zh.wikisource.org/wiki/%E5%A4%A7%E6%82%B2%E5%92%92 （固定版本 https://zh.wikisource.org/w/index.php?oldid=2639775；古代漢譯經文本身為公有領域）。 咒文逐字另核對靈鷲山佛教教團 https://dabeijou.ljm.org.tw/dabeijou/ 。",
+        "text": "南無喝囉怛那哆囉夜耶。\n南無阿唎耶。\n婆盧羯帝爍缽囉耶。\n菩提薩埵婆耶。\n摩訶薩埵婆耶。\n摩訶迦盧尼迦耶。\n唵。\n薩皤囉罰曳。\n數怛那怛寫。\n南無悉吉慄埵伊蒙阿唎耶。\n婆盧吉帝室佛囉愣馱婆。\n南無那囉謹墀。\n醯利摩訶皤哆沙咩。\n薩婆阿他豆輸朋。\n阿逝孕。\n薩婆薩哆那摩婆薩哆那摩婆伽。\n摩罰特豆。\n怛姪他。\n唵阿婆盧醯。\n盧迦帝。\n迦羅帝。\n夷醯唎。\n摩訶菩提薩埵。\n薩婆薩婆。\n摩囉摩囉。\n摩醯摩醯唎馱孕。\n俱盧俱盧羯蒙。\n度盧度盧罰闍耶帝。\n摩訶罰闍耶帝。\n陀囉陀囉。\n地唎尼。\n室佛囉耶。\n遮囉遮囉。\n摩麼罰摩囉。\n穆帝隸。\n伊醯伊醯。\n室那室那。\n阿囉參佛囉舍利。\n罰沙罰參。\n佛囉舍耶。\n呼嚧呼嚧摩囉。\n呼嚧呼嚧醯利。\n娑囉娑囉。\n悉唎悉唎。\n蘇嚧蘇嚧。\n菩提夜菩提夜。\n菩馱夜菩馱夜。\n彌帝唎夜。\n那囉謹墀。\n地利瑟尼那。\n波夜摩那。\n娑婆訶。\n悉陀夜。\n娑婆訶。\n摩訶悉陀夜。\n娑婆訶。\n悉陀喻藝。\n室皤囉耶。\n娑婆訶。\n那囉謹墀。\n娑婆訶。\n摩囉那囉。\n娑婆訶。\n悉囉僧阿穆佉耶。\n娑婆訶。\n娑婆摩訶阿悉陀夜。\n娑婆訶。\n者吉囉阿悉陀夜。\n娑婆訶。\n波陀摩羯悉陀夜。\n娑婆訶。\n那囉謹墀皤伽囉耶。\n娑婆訶。\n摩婆利勝羯囉夜。\n娑婆訶。\n南無喝囉怛那哆囉夜耶。\n南無阿唎耶。\n婆嚧吉帝。\n爍皤囉夜。\n娑婆訶。\n唵悉殿都。\n漫多囉。\n跋陀耶。\n娑婆訶。"
+    },
+    {
+        "id": "universal",
+        "title": "普門品",
+        "fullTitle": "妙法蓮華經觀世音菩薩普門品第二十五",
+        "attribution": "姚秦鳩摩羅什譯長行；隋闍那崛多譯重頌（依通行本題記）",
+        "note": "完整第二十五品，包含全部長行、五言重頌及品末持地菩薩與八萬四千眾生發心的結文。重頌保留來源五十二行（每行通常兩個五言句）。依大正藏正文保留「車𤦲」等古字形，不含御製序及校勘註；只重排分行。",
+        "source": "《大正新脩大藏經》T09，no.262，卷7，〈觀世音菩薩普門品第二十五〉pp.56c–58b；CBETA XML TEI P5 https://github.com/cbeta-org/xml-p5/blob/master/T/T09/T09n0262.xml ；線上閱讀 https://cbetaonline.dila.edu.tw/zh/T0262_007 ；另參維基文庫 https://zh.wikisource.org/wiki/妙法蓮華經/25 。古代漢譯經文本身為公有領域。",
+        "text": "爾時，無盡意菩薩即從座起，偏袒右肩，合掌向佛而作是言：「世尊！\n觀世音菩薩以何因緣名觀世音？」\n佛告無盡意菩薩：「善男子！\n若有無量百千萬億眾生受諸苦惱，聞是觀世音菩薩，一心稱名，觀世音菩薩即時觀其音聲，皆得解脫。\n若有持是觀世音菩薩名者，設入大火，火不能燒，由是菩薩威神力故。\n若為大水所漂，稱其名號，即得淺處。\n若有百千萬億眾生，為求金、銀、琉璃、車𤦲、馬瑙、珊瑚、虎珀、真珠等寶，入於大海。\n假使黑風吹其船舫，飄墮羅剎鬼國，其中若有，乃至一人，稱觀世音菩薩名者，\n是諸人等皆得解脫羅剎之難。\n以是因緣，名觀世音。\n若復有人臨當被害，稱觀世音菩薩名者，彼所執刀杖尋段段壞，而得解脫。\n若三千大千國土滿中夜叉、羅剎欲來惱人，聞其稱觀世音菩薩名者，\n是諸惡鬼尚不能以惡眼視之，況復加害。\n設復有人，若有罪、若無罪，杻械、枷鎖檢繫其身，稱觀世音菩薩名者，皆悉斷壞，即得解脫。\n若三千大千國土滿中怨賊，有一商主將諸商人，齎持重寶經過嶮路。\n其中一人作是唱言：『諸善男子！\n勿得恐怖！\n汝等應當一心稱觀世音菩薩名號。\n是菩薩能以無畏施於眾生。\n汝等若稱名者，於此怨賊當得解脫。』\n眾商人聞，俱發聲言：『南無觀世音菩薩。』\n稱其名故，即得解脫。\n「無盡意！\n觀世音菩薩摩訶薩威神之力，巍巍如是。\n若有眾生多於婬欲，常念恭敬觀世音菩薩，便得離欲。\n若多瞋恚，常念恭敬觀世音菩薩，便得離瞋。\n若多愚癡，常念恭敬觀世音菩薩，便得離癡。\n「無盡意！\n觀世音菩薩有如是等大威神力，多所饒益。\n是故眾生常應心念。\n若有女人，設欲求男，禮拜供養觀世音菩薩，便生福德智慧之男；\n設欲求女，便生端正有相之女。\n宿殖德本，眾人愛敬。\n「無盡意！\n觀世音菩薩有如是力。\n若有眾生恭敬禮拜觀世音菩薩，福不唐捐。\n是故眾生皆應受持觀世音菩薩名號。\n「無盡意！\n若有人受持六十二億恒河沙菩薩名字，復盡形供養飲食、衣服、臥具、醫藥。\n於汝意云何？\n是善男子、善女人，功德多不？」\n無盡意言：「甚多，世尊！」\n佛言：「若復有人受持觀世音菩薩名號，乃至一時禮拜、供養。\n是二人福，正等無異，於百千萬億劫不可窮盡。\n無盡意！\n受持觀世音菩薩名號，得如是無量無邊福德之利。」\n無盡意菩薩白佛言：「世尊！\n觀世音菩薩云何遊此娑婆世界？\n云何而為眾生說法？\n方便之力，其事云何？」\n佛告無盡意菩薩：「善男子！\n若有國土眾生應以佛身得度者，觀世音菩薩即現佛身而為說法；\n應以辟支佛身得度者，即現辟支佛身而為說法；\n應以聲聞身得度者，即現聲聞身而為說法；\n應以梵王身得度者，即現梵王身而為說法；\n應以帝釋身得度者，即現帝釋身而為說法；\n應以自在天身得度者，即現自在天身而為說法；\n應以大自在天身得度者，即現大自在天身而為說法；\n應以天大將軍身得度者，即現天大將軍身而為說法；\n應以毘沙門身得度者，即現毘沙門身而為說法；\n應以小王身得度者，即現小王身而為說法；\n應以長者身得度者，即現長者身而為說法；\n應以居士身得度者，即現居士身而為說法；\n應以宰官身得度者，即現宰官身而為說法；\n應以婆羅門身得度者，即現婆羅門身而為說法；\n應以比丘、比丘尼、優婆塞、優婆夷身得度者，即現比丘、比丘尼、優婆塞、優婆夷身而為說法；\n應以長者、居士、宰官、婆羅門婦女身得度者，即現婦女身而為說法；\n應以童男、童女身得度者，即現童男、童女身而為說法；\n應以天、龍、夜叉、乾闥婆、阿修羅、迦樓羅、緊那羅、摩睺羅伽、\n人非人等身得度者，即皆現之而為說法；\n應以執金剛身得度者，即現執金剛身而為說法。\n「無盡意！\n是觀世音菩薩成就如是功德，以種種形，遊諸國土，度脫眾生。\n是故汝等應當一心供養觀世音菩薩。\n是觀世音菩薩摩訶薩於怖畏急難之中能施無畏，是故此娑婆世界皆號之為施無畏者。」\n無盡意菩薩白佛言：「世尊！\n我今當供養觀世音菩薩。」\n即解頸眾寶珠、瓔珞，價直百千兩金，而以與之，作是言：「仁者！\n受此法施珍寶瓔珞。」\n時觀世音菩薩不肯受之。\n無盡意復白觀世音菩薩言：「仁者！\n愍我等故，受此瓔珞。」\n爾時佛告觀世音菩薩：「當愍此無盡意菩薩及四眾，天、龍、夜叉、乾闥婆、阿修羅、\n迦樓羅、緊那羅、摩睺羅伽、人非人等故，受是瓔珞。」\n即時觀世音菩薩愍諸四眾，及於天、龍、人非人等，受其瓔珞，分作二分，\n一分奉釋迦牟尼佛，一分奉多寶佛塔。\n「無盡意！\n觀世音菩薩有如是自在神力，遊於娑婆世界。」\n爾時無盡意菩薩以偈問曰：\n「世尊妙相具，我今重問彼，\n佛子何因緣，名為觀世音？\n具足妙相尊，偈答無盡意：\n『汝聽觀音行，善應諸方所，\n弘誓深如海，歷劫不思議，\n侍多千億佛，發大清淨願。\n我為汝略說，聞名及見身，\n心念不空過，能滅諸有苦。\n假使興害意，推落大火坑，\n念彼觀音力，火坑變成池。\n或漂流巨海，龍魚諸鬼難，\n念彼觀音力，波浪不能沒。\n或在須彌峯，為人所推墮，\n念彼觀音力，如日虛空住。\n或被惡人逐，墮落金剛山，\n念彼觀音力，不能損一毛。\n或值怨賊繞，各執刀加害，\n念彼觀音力，咸即起慈心。\n或遭王難苦，臨刑欲壽終，\n念彼觀音力，刀尋段段壞。\n或囚禁枷鎖，手足被杻械，\n念彼觀音力，釋然得解脫。\n呪詛諸毒藥，所欲害身者，\n念彼觀音力，還著於本人。\n或遇惡羅剎、毒龍諸鬼等，\n念彼觀音力，時悉不敢害。\n若惡獸圍遶，利牙爪可怖，\n念彼觀音力，疾走無邊方。\n蚖蛇及蝮蠍，氣毒煙火燃，\n念彼觀音力，尋聲自迴去。\n雲雷鼓掣電，降雹澍大雨，\n念彼觀音力，應時得消散。\n眾生被困厄，無量苦逼身，\n觀音妙智力，能救世間苦。\n具足神通力，廣修智方便，\n十方諸國土，無剎不現身。\n種種諸惡趣，地獄鬼畜生，\n生老病死苦，以漸悉令滅。\n真觀清淨觀，廣大智慧觀，\n悲觀及慈觀，常願常瞻仰。\n無垢清淨光，慧日破諸闇，\n能伏災風火，普明照世間。\n悲體戒雷震，慈意妙大雲，\n澍甘露法雨，滅除煩惱焰。\n諍訟經官處，怖畏軍陣中，\n念彼觀音力，眾怨悉退散。\n妙音觀世音，梵音海潮音，\n勝彼世間音，是故須常念，\n念念勿生疑。觀世音淨聖，\n於苦惱死厄，能為作依怙，\n具一切功德，慈眼視眾生，\n福聚海無量，是故應頂禮。』」\n爾時持地菩薩即從座起，前白佛言：「世尊！\n若有眾生聞是觀世音菩薩品自在之業、普門示現神通力者，當知是人功德不少。」\n佛說是普門品時，眾中八萬四千眾生，皆發無等等阿耨多羅三藐三菩提心。"
+    },
+    {
+        "id": "amitabha",
+        "title": "阿彌陀經",
+        "fullTitle": "佛說阿彌陀經",
+        "attribution": "後秦龜茲三藏鳩摩羅什譯",
+        "note": "鳩摩羅什譯正文全文，自「如是我聞」至「歡喜信受，作禮而去」，包含六方諸佛勸信各段。來源經後另附往生咒及持咒功德記，不屬本經正文，未收入；往生咒另列獨立條目。保留來源的「阿㝹樓馱」等異體字，只重排分行。",
+        "source": "《大正新脩大藏經》T12，no.366，鳩摩羅什譯正文；維基文庫 https://zh.wikisource.org/wiki/%E4%BD%9B%E8%AA%AA%E9%98%BF%E5%BD%8C%E9%99%80%E7%B6%93 （固定版本 https://zh.wikisource.org/w/index.php?oldid=2665411；古代漢譯經文本身為公有領域）。",
+        "text": "如是我聞：一時，佛在舍衛國衹樹給孤獨園，與大比丘僧千二百五十人俱，皆是大阿羅漢，眾所知識。\n長老舍利弗、摩訶目犍連、摩訶迦葉、摩訶迦旃延、摩訶俱絺羅、離婆多、\n周利槃陀伽、難陀、阿難陀、羅睺羅、憍梵波提、賓頭盧頗羅墮、迦留陀夷、\n摩訶劫賓那、薄拘羅、阿㝹樓馱，如是等諸大弟子。\n并諸菩薩摩訶薩——文殊師利法王子、阿逸多菩薩、乾陀訶提菩薩、\n常精進菩薩——與如是等諸大菩薩，及釋提桓因等無量諸天大眾俱。\n爾時，佛告長老舍利弗：「從是西方過十萬億佛土，有世界名曰極樂。\n其土有佛，號阿彌陀。\n今現在說法。\n舍利弗！\n彼土何故名為極樂？\n其國眾生無有眾苦，但受諸樂，故名極樂。\n又舍利弗！\n極樂國土，七重欄楯、七重羅網、七重行樹，皆是四寶周帀圍繞，是故彼國名為極樂。\n「又舍利弗！\n極樂國土有七寶池，八功德水充滿其中，池底純以金沙布地。\n四邊階道，金、銀、琉璃、玻瓈、合成；\n上有樓閣，亦以金、銀、琉璃、玻瓈、硨磲、赤珠、瑪瑙而嚴飾之。\n池中蓮華，大如車輪，青色青光，黃色黃光，赤色赤光，白色白光，微妙香潔。\n舍利弗！\n極樂國土成就如是功德莊嚴。\n「又舍利弗！\n彼佛國土，常作天樂，黃金為地，晝夜六時，雨天曼陀羅華。\n其土眾生，常以清旦，各以衣裓盛眾妙華，供養他方十萬億佛；\n即以食時，還到本國，飯食經行。\n舍利弗！\n極樂國土成就如是功德莊嚴。\n「復次舍利弗！\n彼國常有種種奇妙雜色之鳥——白鶴、孔雀、鸚鵡、舍利、迦陵頻伽、共命之鳥。\n是諸眾鳥，晝夜六時出和雅音，其音演暢五根、五力、七菩提分、八聖道分如是等法。\n其土眾生聞是音已，皆悉念佛、念法、念僧。\n舍利弗！\n汝勿謂此鳥實是罪報所生。\n所以者何？\n彼佛國土無三惡道。\n舍利弗！\n其佛國土尚無三惡道之名，何況有實？\n是諸眾鳥，皆是阿彌陀佛欲令法音宣流，變化所作。\n舍利弗！\n彼佛國土微風吹動，諸寶行樹及寶羅網出微妙音，譬如百千種樂同時俱作，聞是音者，\n自然皆生念佛念法念僧之心。\n舍利弗！\n其佛國土成就如是功德莊嚴。\n「舍利弗，於汝意云何？\n彼佛何故號阿彌陀？\n舍利弗！\n彼佛光明無量，照十方國無所障礙，是故號為阿彌陀。\n又舍利弗！\n彼佛壽命及其人民。\n無量無邊阿僧祇劫，故名阿彌陀。\n舍利弗！\n阿彌陀佛成佛以來，於今十劫。\n又舍利弗！\n彼佛有無量無邊聲聞弟子，皆阿羅漢，非是算數之所能知；\n諸菩薩眾，亦復如是。\n舍利弗！\n彼佛國土成就如是功德莊嚴。\n「又舍利弗！\n極樂國土眾生生者，皆是阿鞞跋致。\n其中多有一生補處，其數甚多，非是算數所能知之，但可以無量無邊阿僧祇說。\n舍利弗！\n眾生聞者，應當發願，願生彼國。\n所以者何？\n得與如是諸上善人俱會一處。\n「舍利弗！\n不可以少善根福德因緣得生彼國。\n舍利弗！\n若有善男子、善女人，聞說阿彌陀佛，執持名號，若一日、若二日、若三日、若四日、\n若五日、若六日、若七日，一心不亂。\n其人臨命終時，阿彌陀佛與諸聖眾，現在其前。\n是人終時，心不顛倒。\n即得往生阿彌陀佛極樂國土。\n舍利弗！\n我見是利，故說此言。\n若有眾生聞是說者，應當發願生彼國土。\n「舍利弗！\n如我今者，讚歎阿彌陀佛不可思議功德之利；\n東方亦有阿閦鞞佛、須彌相佛、大須彌佛、須彌光佛、妙音佛，如是等恆河沙數諸佛，\n各於其國出廣長舌相，徧覆三千大千世界，說誠實言：『汝等眾生，\n當信是稱讚不可思議功德一切諸佛所護念經。』\n「舍利弗！\n南方世界有日月燈佛、名聞光佛、大燄肩佛、須彌燈佛、無量精進佛，\n如是等恆河沙數諸佛，各於其國出廣長舌相，徧覆三千大千世界，說誠實言：\n『汝等眾生，當信是稱讚不可思議功德一切諸佛所護念經。』\n「舍利弗！\n西方世界有無量壽佛、無量相佛、無量幢佛、大光佛、大明佛、寶相佛、淨光佛，\n如是等恆河沙數諸佛，各於其國出廣長舌相，徧覆三千大千世界，說誠實言：\n『汝等眾生，當信是稱讚不可思議功德一切諸佛所護念經。』\n「舍利弗！\n北方世界有燄肩佛、最勝音佛、難沮佛、日生佛、網明佛，如是等恆河沙數諸佛，\n各於其國出廣長舌相，徧覆三千大千世界，說誠實言：『汝等眾生，\n當信是稱讚不可思議功德一切諸佛所護念經。』\n「舍利弗。\n下方世界有師子佛、名聞佛、名光佛、達摩佛、法幢佛、持法佛，\n如是等恆河沙數諸佛，各於其國出廣長舌相，徧覆三千大千世界，說誠實言：\n『汝等眾生，當信是稱讚不可思議功德一切諸佛所護念經。』\n「舍利弗。\n上方世界有梵音佛、宿王佛、香上佛、香光佛、大燄肩佛、雜色寶華嚴身佛、\n娑羅樹王佛、寶華德佛、見一切義佛、如須彌山佛，如是等恆河沙數諸佛，\n各於其國出廣長舌相，徧覆三千大千世界，說誠實言：『汝等眾生，\n當信是稱讚不可思議功德一切諸佛所護念經。』\n「舍利弗！\n於汝意云何？\n何故名為『一切諸佛所護念經』？\n舍利弗！\n若有善男子、善女人，聞是經受持者，及聞諸佛名者；\n是諸善男子、善女人，皆為一切諸佛之所護念，皆得不退轉於阿耨多羅三藐三菩提。\n是故舍利弗！\n汝等皆當信受我語及諸佛所說。\n「舍利弗！\n若有人已發願、今發願、當發願，欲生阿彌陀佛國者；\n是諸人等，皆得不退轉於阿耨多羅三藐三菩提，於彼國土若已生、若今生、若當生。\n是故舍利弗！\n諸善男子、善女人若有信者，應當發願生彼國土。\n「舍利弗！\n如我今者，稱讚諸佛不可思議功德；\n彼諸佛等，亦稱讚我不可思議功德，而作是言：『釋迦牟尼佛能為甚難希有之事，\n能於娑婆國土五濁惡世，劫濁、見濁、煩惱濁、眾生濁、命濁中，\n得阿耨多羅三藐三菩提，為諸眾生說是一切世間難信之法。』\n舍利弗！\n當知我於五濁惡世行此難事，得阿耨多羅三藐三菩提，為一切世間說此難信之法，是為甚難！」\n佛說此經已，舍利弗及諸比丘，一切世間天、人、阿修羅等，聞佛所說，歡喜信受，作禮而去。"
+    },
+    {
+        "id": "medicine",
+        "title": "藥師經",
+        "fullTitle": "藥師琉璃光如來本願功德經",
+        "attribution": "大唐三藏法師玄奘奉詔譯",
+        "note": "玄奘譯大正藏T0450正文全一卷，非十二大願節錄。全文包括十二大願、救脫菩薩說供養續命法、九橫死、十二藥叉大將及流通結文，直至「皆大歡喜，信受奉行」。採大正藏此卷原文，並未混入部分後世課誦本增補的藥師灌頂真言與八大菩薩名單；故與部分寺院增補本篇幅不同。不含卷首卷末題名及寫經題記，只重排分行，保留古字「㲉」「𦾨」。",
+        "source": "《大正新脩大藏經》T14，no.450，pp.404c–408b，玄奘譯全一卷；CBETA XML TEI P5 https://github.com/cbeta-org/xml-p5/blob/master/T/T14/T14n0450.xml ；線上閱讀 https://cbetaonline.dila.edu.tw/zh/T0450_001 。古代漢譯經文本身為公有領域；只擷取正文，未收入現代校勘註與XML編碼。",
+        "text": "如是我聞：\n一時，薄伽梵遊化諸國，至廣嚴城，住樂音樹下。\n與大苾芻眾八千人俱，菩薩摩訶薩三萬六千，及國王、大臣、婆羅門、居士、天、龍、\n藥叉、人、非人等，無量大眾，恭敬圍繞，而為說法。\n爾時，曼殊室利法王子，承佛威神，從座而起，偏袒一肩，右膝著地，向薄伽梵，\n曲躬合掌，白言：「世尊！\n惟願演說如是相類諸佛名號，及本大願殊勝功德，令諸聞者業障銷除，為欲利樂像法轉時諸有情故。」\n爾時，世尊讚曼殊室利童子言：「善哉！\n善哉！\n曼殊室利！\n汝以大悲，勸請我說諸佛名號、本願功德，為拔業障所纏有情，利益安樂像法轉時諸有情故。\n汝今諦聽，極善思惟，當為汝說。」\n曼殊室利言：「唯然！\n願說，我等樂聞。」\n佛告曼殊室利：「東方去此過十殑伽沙等佛土，有世界名淨琉璃，\n佛號藥師琉璃光如來、應、正等覺、明行圓滿、善逝、世間解、無上丈夫、調御士、\n天人師、佛、薄伽梵。\n曼殊室利！\n彼佛世尊藥師琉璃光如來，本行菩薩道時，發十二大願，令諸有情，所求皆得。\n「第一大願：願我來世得阿耨多羅三藐三菩提時，自身光明，\n熾然照曜無量無數無邊世界，以三十二大丈夫相、八十隨好，莊嚴其身；\n令一切有情，如我無異。\n「第二大願：願我來世得菩提時，身如琉璃，內外明徹，淨無瑕穢，光明廣大，\n功德巍巍，身善安住，焰網莊嚴，過於日月；\n幽冥眾生，悉蒙開曉，隨意所趣，作諸事業。\n「第三大願：願我來世得菩提時，以無量無邊智慧方便，令諸有情，\n皆得無盡所受用物，莫令眾生有所乏少。\n「第四大願：願我來世得菩提時，若諸有情行邪道者，悉令安住菩提道中；\n若行聲聞獨覺乘者，皆以大乘而安立之。\n「第五大願：願我來世得菩提時，若有無量無邊有情，於我法中修行梵行，\n一切皆令得不缺戒，具三聚戒。\n設有毀犯，聞我名已，還得清淨，不墮惡趣。\n「第六大願：願我來世得菩提時，若諸有情，其身下劣，諸根不具，醜陋、頑愚、盲、\n聾、瘖、瘂、攣、躄、背僂、白癩、癲狂、種種病苦；\n聞我名已，一切皆得端正黠慧。\n諸根完具，無諸疾苦。\n「第七大願：願我來世得菩提時，若諸有情，眾病逼切，無救無歸，無醫無藥，\n無親無家，貧窮多苦，我之名號，一經其耳，病悉得除，身心安樂，家屬資具，\n悉皆豐足，乃至證得無上菩提。\n「第八大願：願我來世得菩提時，若有女人，為女百惡之所逼惱，極生厭離，願捨女身；\n聞我名已，一切皆得轉女成男，具丈夫相，乃至證得無上菩提。\n「第九大願：願我來世得菩提時，令諸有情，出魔羂網，解脫一切外道纏縛；\n若墮種種惡見稠林，皆當引攝置於正見，漸令修習諸菩薩行，速證無上正等菩提。\n「第十大願：願我來世得菩提時，若諸有情，王法所錄，縲縛鞭撻，繫閉牢獄，\n或當刑戮，及餘無量災難凌辱，悲愁煎迫，身心受苦；\n若聞我名，以我福德威神力故，皆得解脫一切憂苦。\n「第十一大願：願我來世得菩提時，若諸有情，飢渴所惱，為求食故造諸惡業；\n得聞我名，專念受持，我當先以上妙飲食，飽足其身；\n後以法味，畢竟安樂而建立之。\n「第十二大願：願我來世得菩提時，若諸有情，貧無衣服，蚊虻寒熱，晝夜逼惱；\n若聞我名，專念受持，如其所好，即得種種上妙衣服，亦得一切寶莊嚴具，華鬘塗香，\n鼓樂眾伎，隨心所翫，皆令滿足。\n「曼殊室利！\n是為彼世尊藥師琉璃光如來、應、正等覺，行菩薩道時，所發十二微妙上願。\n「復次，曼殊室利！\n彼世尊藥師琉璃光如來，行菩薩道時所發大願，及彼佛土功德莊嚴，我若一劫，若一劫餘，說不能盡。\n然彼佛土，一向清淨，無有女人，亦無惡趣，及苦音聲。\n琉璃為地，金繩界道，城、闕、宮、閣、軒、窓、羅網，皆七寶成。\n亦如西方極樂世界，功德莊嚴，等無差別。\n於其國中，有二菩薩摩訶薩：一名日光遍照，二名月光遍照，\n是彼無量無數菩薩眾之上首，悉能持彼世尊藥師琉璃光如來正法寶藏。\n是故，曼殊室利！\n諸有信心善男子、善女人等，應當願生彼佛世界。」\n爾時，世尊復告曼殊室利童子言：「曼殊室利！\n有諸眾生，不識善惡，唯懷貪悋，不知布施及施果報，愚癡無智，闕於信根，多聚財寶，勤加守護；\n見乞者來，其心不喜，設不獲已而行施時，如割身肉，深生痛惜。\n復有無量慳貪有情，積集資財，於其自身尚不受用，何況能與父母、妻子、奴婢、作使，及來乞者？\n彼諸有情，從此命終，生餓鬼界，或傍生趣。\n由昔人間，曾得暫聞藥師琉璃光如來名故，今在惡趣，暫得憶念彼如來名，即於念時，\n從彼處沒，還生人中，得宿命念，畏惡趣苦，不樂欲樂，好行惠施，讚歎施者，\n一切所有悉無貪惜，漸次尚能以頭目手足，血肉身分，施來求者，況餘財物。\n「復次，曼殊室利，若諸有情，雖於如來受諸學處，而破尸羅；\n有雖不破尸羅，而破軌則；\n有於尸羅、軌則，雖得不壞，然毀正見；\n有雖不毀正見，而棄多聞，於佛所說契經深義不能解了；\n有雖多聞而增上慢，由增上慢覆蔽心故，自是非他，嫌謗正法，為魔伴黨。\n如是愚人，自行邪見，復令無量俱胝有情，墮大險坑。\n此諸有情，應於地獄、傍生、鬼趣，流轉無窮。\n若得聞此藥師琉璃光如來名號，便捨惡行，修諸善法，不墮惡趣，設有不能捨諸惡行，\n修行善法，墮惡趣者，以彼如來本願威力，令其現前暫聞名號，從彼命終還生人趣，\n得正見精進，善調意樂，便能捨家趣於非家，如來法中，受持學處，無有毀犯；\n正見多聞，解甚深義，離增上慢，不謗正法，不為魔伴，漸次修行諸菩薩行，速得圓滿。\n「復次，曼殊室利！\n若諸有情，慳貪嫉妬，自讚毀他，當墮三惡趣中，無量千歲受諸劇苦；\n受劇苦已，從彼命終，來生人間，作牛、馬、駝、驢，恒被鞭撻，飢渴逼惱；\n又常負重，隨路而行。\n或得為人，生居下賤，作人奴婢，受他驅役，恒不自在。\n若昔人中，曾聞世尊藥師琉璃光如來名號，由此善因，今復憶念，至心歸依。\n以佛神力，眾苦解脫，諸根聰利，智慧多聞，恒求勝法，常遇善友，永斷魔羂，\n破無明㲉，竭煩惱河，解脫一切生、老、病、死，憂悲、苦惱。\n「復次，曼殊室利！\n若諸有情，好憙乖離，更相鬪訟，惱亂自他，以身語意，造作增長種種惡業，\n展轉常為不饒益事，互相謀害。\n告召山林樹塚等神；\n殺諸眾生，取其血肉，祭祀藥叉羅剎娑等；\n書怨人名，作其形像，以惡呪術而呪詛之；\n厭媚蠱道，呪起屍鬼，令斷彼命，及壞其身。\n是諸有情，若得聞此藥師琉璃光如來名號，彼諸惡事，悉不能害。\n一切展轉皆起慈心，利益安樂，無損惱意及嫌恨心；\n各各歡悅，於自所受生於喜足，不相侵凌，互為饒益。\n「復次，曼殊室利！\n若有四眾：苾芻、苾芻尼、鄔波索迦、鄔波斯迦，及餘淨信善男子、善女人等，\n有能受持八分齋戒，或經一年，或復三月，受持學處，以此善根，\n願生西方極樂世界無量壽佛所，聽聞正法，而未定者。\n若聞世尊藥師琉璃光如來名號，臨命終時，有八菩薩，乘神通來，示其道路，\n即於彼界種種雜色眾寶華中，自然化生。\n或有因此生於天上，雖生天中，而本善根亦未窮盡，不復更生諸餘惡趣。\n天上壽盡，還生人間，或為輪王，統攝四洲，威德自在，安立無量百千有情於十善道；\n或生剎帝利、婆羅門、居士大家，多饒財寶，倉庫盈溢，形相端嚴，眷屬具足，\n聰明智慧，勇健威猛，如大力士。\n若是女人，得聞世尊藥師如來名號，至心受持，於後不復更受女身。」\n爾時，曼殊室利童子白佛言：「世尊！\n我當誓於像法轉時，以種種方便，令諸淨信善男子、善女人等，\n得聞世尊藥師琉璃光如來名號，乃至睡中亦以佛名覺悟其耳。\n世尊！\n若於此經受持讀誦，或復為他演說開示；\n若自書，若教人書；\n恭敬尊重，以種種花香、塗香、末香、燒香、花鬘、瓔珞、幡蓋、伎樂，而為供養；\n以五色綵，作囊盛之；\n掃灑淨處，敷設高座，而用安處。\n爾時，四大天王與其眷屬，及餘無量百千天眾，皆詣其所，供養守護。\n世尊！\n若此經寶流行之處，有能受持，以彼世尊藥師琉璃光如來本願功德，及聞名號，當知是處無復橫死；\n亦復不為諸惡鬼神，奪其精氣；\n設已奪者，還得如故，身心安樂。」\n佛告曼殊室利：「如是！\n如是！\n如汝所說。\n曼殊室利！\n若有淨信善男子、善女人等，欲供養彼世尊藥師琉璃光如來者，應先造立彼佛形像，敷清淨座而安處之；\n散種種花，燒種種香，以種種幢幡莊嚴其處；\n七日七夜，受持八分齋戒，食清淨食，澡浴香潔，著新淨衣，應生無垢濁心，\n無怒害心，於一切有情，起利益安樂，慈、悲、喜、捨，平等之心，鼓樂歌讚，\n右繞佛像。\n復應念彼如來本願功德，讀誦此經，思惟其義，演說開示。\n隨所樂願，一切皆遂：求長壽得長壽，求富饒得富饒，求官位得官位，求男女得男女。\n若復有人，忽得惡夢，見諸惡相，或怪鳥來集，或於住處，百怪出現；\n此人若以眾妙資具，恭敬供養彼世尊藥師琉璃光如來者，惡夢惡相，諸不吉祥，皆悉隱沒，不能為患。\n或有水、火、刀、毒、懸嶮、惡象、師子、虎、狼、熊、羆、毒蛇、惡蠍、蜈蚣、蚰蜒、蚊虻等怖；\n若能至心憶念彼佛，恭敬供養，一切怖畏皆得解脫。\n若他國侵擾，盜賊反亂；\n憶念恭敬彼如來者，亦皆解脫。\n「復次，曼殊室利！\n若有淨信善男子、善女人等，乃至盡形不事餘天，惟當一心歸佛、法、僧，受持禁戒，\n若五戒、十戒、菩薩四百戒、苾芻二百五十戒、苾芻尼五百戒，於所受中或有毀犯，\n怖墮惡趣，若能專念彼佛名號，恭敬供養者，必定不受三惡趣生。\n或有女人，臨當產時，受於極苦；\n若能至心稱名禮讚，恭敬供養彼如來者，眾苦皆除。\n所生之子，身分具足，形色端正，見者歡喜，利根聰明，安隱少病，無有非人，奪其精氣。」\n爾時，世尊告阿難言：「如我稱揚彼佛世尊藥師琉璃光如來所有功德，\n此是諸佛甚深行處，難可解了，汝為信不？」\n阿難白言：「大德世尊！\n我於如來所說契經，不生疑惑；\n所以者何？\n一切如來身語意業，無不清淨。\n世尊！\n此日月輪，可令墮落；\n妙高山王，可使傾動，諸佛所言，無有異也。\n世尊！\n有諸眾生，信根不具，聞說諸佛甚深行處，作是思惟：\n云何但念藥師琉璃光如來一佛名號，便獲爾所功德勝利？\n由此不信，反生誹謗；\n彼於長夜，失大利樂，墮諸惡趣，流轉無窮。」\n佛告阿難：「是諸有情，若聞世尊藥師琉璃光如來名號，至心受持，不生疑惑，墮惡趣者，無有是處。\n阿難！\n此是諸佛甚深所行，難可信解；\n汝今能受，當知皆是如來威力。\n阿難！\n一切聲聞、獨覺，及未登地諸菩薩等，皆悉不能如實信解；\n惟除一生所繫菩薩。\n阿難！\n人身難得，於三寶中，信敬尊重，亦難可得；\n得聞世尊藥師琉璃光如來名號，復難於是。\n阿難！\n彼藥師琉璃光如來，無量菩薩行；\n無量善巧方便；\n無量廣大願；\n我若一劫，若一劫餘而廣說者，劫可速盡，彼佛行願，善巧方便，無有盡也。」\n爾時，眾中有一菩薩摩訶薩，名曰救脫，即從座起，偏袒右肩，右膝著地，\n曲躬合掌而白佛言：「大德世尊！\n像法轉時，有諸眾生，為種種患之所困厄，長病羸瘦，不能飲食，喉脣乾燥，見諸方暗，死相現前；\n父母、親屬、朋友、知識，啼泣圍繞。\n然彼自身，臥在本處，見琰魔使，引其神識，至于琰魔法王之前；\n然諸有情，有俱生神，隨其所作，若罪若福，皆具書之，盡持授與琰魔法王。\n爾時，彼王推問其人，算計所作，隨其罪福而處斷之。\n時，彼病人親屬、知識，若能為彼歸依世尊藥師琉璃光如來，請諸眾僧，轉讀此經，\n然七層之燈，懸五色續命神幡，或有是處，彼識得還。\n如在夢中，明了自見；\n或經七日，或二十一日，或三十五日，或四十九日，彼識還時，如從夢覺，皆自憶知善不善業所得果報。\n由自證見業果報故，乃至命難，亦不造作諸惡之業。\n是故，淨信善男子、善女人等，皆應受持藥師琉璃光如來名號，隨力所能，恭敬供養。」\n爾時，阿難問救脫菩薩曰：「善男子！\n應云何恭敬供養彼世尊藥師琉璃光如來續命幡燈，復云何造？」\n救脫菩薩言：「大德！\n若有病人，欲脫病苦，當為其人，七日七夜，受持八分齋戒，應以飲食及餘資具，\n隨力所辦，供養苾芻僧；\n晝夜六時，禮拜供養彼世尊藥師琉璃光如來；\n讀誦此經四十九遍；\n然四十九燈；\n造彼如來形像七軀，一一像前各置七燈，一一燈量大如車輪，乃至四十九日，光明不絕；\n造五色綵幡，長四十九搩手，應放雜類眾生至四十九；\n可得過度危厄之難，不為諸橫惡鬼所持。\n「復次，阿難！\n若剎帝利灌頂王等，災難起時，所謂人眾疾疫難，他國侵逼難，自界叛逆難，\n星宿變怪難，日月薄蝕難，非時風雨難，過時不雨難。\n彼剎帝利灌頂王等，爾時應於一切有情起慈悲心，赦諸繫閉；\n依前所說供養之法，供養彼世尊藥師琉璃光如來。\n由此善根，及彼如來本願力故，令其國界即得安隱：風雨順時，穀稼成熟；\n一切有情無病歡樂；\n於其國中，無有暴虐藥叉等神惱有情者；\n一切惡相，皆即隱沒；\n而剎帝利灌頂王等，壽命色力，無病自在，皆得增益。\n阿難！\n若帝后、妃主、儲君、王子、大臣、輔相、中宮婇女、百官、黎庶，為病所苦，及餘厄難；\n亦應造立五色神幡，然燈續明，放諸生命，散雜色華，燒眾名香，病得除愈，眾難解脫。」\n爾時，阿難問救脫菩薩言：「善男子！\n云何已盡之命而可增益？」\n救脫菩薩言：「大德！\n汝豈不聞如來說有九橫死耶？\n是故勸造續命幡燈，修諸福德；\n以修福故，盡其壽命，不經苦患。」\n阿難問言：「九橫云何？」\n救脫菩薩言：「若諸有情，得病雖輕，然無醫藥及看病者，設復遇醫，授以非藥，實不應死而便橫死。\n又信世間邪魔、外道、妖𦾨之師，妄說禍福，便生恐動，心不自正，卜問覓禍，\n殺種種眾生，解奏神明，呼諸魍魎，請乞福祐，欲冀延年，終不能得；\n愚癡迷惑，信邪倒見，遂令橫死，入於地獄，無有出期，是名初橫。\n二者，橫被王法之所誅戮。\n三者，畋獵嬉戲，耽婬嗜酒，放逸無度，橫為非人奪其精氣。\n四者，橫為火焚。\n五者，橫為水溺。\n六者，橫為種種惡獸所噉。\n七者，橫墮山崖。\n八者，橫為毒藥、厭禱、呪詛、起屍鬼等之所中害。\n九者，飢渴所困，不得飲食而便橫死。\n是為如來略說橫死，有此九種。\n其餘復有無量諸橫，難可具說。\n「復次，阿難！\n彼琰魔王主領世間名籍之記。\n若諸有情，不孝五逆，破辱三寶，壞君臣法，毀於信戒，琰魔法王，隨罪輕重，考而罰之。\n是故我今勸諸有情，然燈造幡，放生修福，令度苦厄，不遭眾難。」\n爾時，眾中有十二藥叉大將，俱在會坐，所謂：\n宮毘羅大將，伐折羅大將，\n迷企羅大將，安底羅大將，\n頞儞羅大將，珊底羅大將，\n因達羅大將，波夷羅大將，\n摩虎羅大將，真達羅大將，\n招杜羅大將，毘羯羅大將。\n此十二藥叉大將，一一各有七千藥叉以為眷屬，同時舉聲白佛言：「世尊！\n我等今者，蒙佛威力，得聞世尊藥師琉璃光如來名號，不復更有惡趣之怖。\n我等相率，皆同一心，乃至盡形歸佛法僧，誓當荷負一切有情，為作義利饒益安樂。\n隨於何等村城、國邑、空閑林中，若有流布此經，或復受持藥師琉璃光如來名號，\n恭敬供養者，我等眷屬衛護是人，皆使解脫一切苦難；\n諸有願求，悉令滿足。\n或有疾厄求度脫者，亦應讀誦此經，以五色縷，結我名字，得如願已，然後解結。」\n爾時，世尊讚諸藥叉大將言：「善哉！\n善哉！\n大藥叉將！\n汝等念報世尊藥師琉璃光如來恩德者，常應如是利益安樂一切有情。」\n爾時，阿難白佛言：「世尊！\n當何名此法門？\n我等云何奉持？」\n佛告阿難：「此法門名說藥師琉璃光如來本願功德；\n亦名說十二神將饒益有情結願神呪；\n亦名拔除一切業障；\n應如是持。」\n時薄伽梵說是語已，諸菩薩摩訶薩，及大聲聞，國王、大臣、婆羅門、居士，天、龍、\n藥叉、揵達縛、阿素洛、揭路荼、緊捺洛、莫呼洛伽，人、非人等，一切大眾，\n聞佛所說，皆大歡喜，信受奉行。"
+    },
+    {
+        "id": "rebirth",
+        "title": "往生咒",
+        "fullTitle": "拔一切業障根本得生淨土陀羅尼（往生淨土神咒）",
+        "attribution": "通行漢字音譯；《拔一切業障根本得生淨土神呪》題劉宋求那跋陀羅重譯",
+        "note": "通行往生咒全文十四句，含兩組「毘迦蘭帝」「毘迦蘭多」及結尾「娑婆訶」。音譯異本有「唎／利」「帝／諦」「利／隸／隷」「娑／莎」等寫法；此處忠於所引課誦本文字，不加入功德記。",
+        "source": "《十小咒》所收〈往生淨土神咒〉通行本；參大正藏T12，no.368；維基文庫 https://zh.wikisource.org/wiki/%E5%8D%81%E5%B0%8F%E5%92%92/%E5%BE%80%E7%94%9F%E6%B7%A8%E5%9C%9F%E7%A5%9E%E5%92%92 （固定版本 https://zh.wikisource.org/w/index.php?oldid=2665412；古代漢譯經文本身為公有領域）。",
+        "text": "南無阿彌多婆夜。\n哆他伽哆夜。\n哆地夜他。\n阿彌唎都婆毘。\n阿彌唎哆。\n悉耽婆毘。\n阿彌唎哆。\n毘迦蘭帝。\n阿彌唎哆。\n毘迦蘭多。\n伽彌膩。\n伽伽那。\n枳多迦利。\n娑婆訶。"
+    }
+]
+    </script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            'use strict';
+
+            const $ = id => document.getElementById(id);
+            const SUTRAS = JSON.parse($('sutra-data').textContent);
+            const IDS = SUTRAS.map(sutra => sutra.id);
+            const STORAGE_KEY = 'guanyin-recitation-v1';
+            const APP_ID = 'guanyin-recitation';
+            const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
+            const MAX_BACKUP_BYTES = 4 * 1024 * 1024;
+            const OPENING = ['無上甚深微妙法，', '百千萬劫難遭遇。', '我今見聞得受持，', '願解如來真實義。'];
+            const DEFAULTS = {
+                theme: 'warm', selected: 'heart', dedicationTarget: '一切眾生', target: 0,
+                loop: false, opening: true, delay: 3, rate: 1, voice: '', fontSize: 23,
+                builtin: 'guanyin', incense: false, dim: 12, blur: 0,
+                position: 'center', scale: 'cover', customImage: ''
+            };
+            const SELECTS = {
+                theme: ['warm', 'ink', 'blue'], selected: IDS, target: [0, 3, 7, 21, 49, 108],
+                builtin: ['guanyin', 'lotus', 'water', 'temple'], position: ['center', 'top', 'bottom'], scale: ['cover', 'contain']
+            };
+            const RANGES = { delay: [0, 10], rate: [.6, 1.5], fontSize: [18, 36], dim: [0, 90], blur: [0, 12] };
+            const synth = window.speechSynthesis;
+            const speechSupported = Boolean(synth && window.SpeechSynthesisUtterance);
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+            let voices = [];
+            let state;
+            let mode = 'idle';
+            let queue = [];
+            let lineIndex = 0;
+            let generation = 0;
+            let activeUtterance = null; // Retain a strong reference for Safari.
+            let speechWatchdog = null;
+            let roundTimer = null;
+            let waitDeadline = 0;
+            let waitRemaining = 0;
+            let pausedStage = 'reading';
+            let toastTimer = null;
+            let timerInterval = null;
+            let timerDeadline = 0;
+            let timerGeneration = 0;
+            let timerFinished = false;
+            let timerReturnFocus = null;
+            let wakeLock = null;
+            let wakeGeneration = 0;
+            let settingsOpen = false;
+            let imageOperation = 0;
+            let storageHealthy = true;
+            let dateTimer = null;
+
+            function localDate() {
+                const date = new Date();
+                return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+            }
+
+            function zeroCounts() { return Object.fromEntries(IDS.map(id => [id, 0])); }
+            function freshState() { return { app: APP_ID, version: 1, settings: { ...DEFAULTS }, counters: zeroCounts(), daily: { date: localDate(), counts: zeroCounts() } }; }
+            function validImage(value) {
+                return typeof value === 'string' && (value === '' || (value.length <= Math.ceil(MAX_IMAGE_BYTES / 3) * 4 + 100 && /^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/.test(value)));
+            }
+            function validateState(data) {
+                if (!data || typeof data !== 'object' || data.app !== APP_ID || data.version !== 1 || !data.settings || !data.counters || !data.daily || !data.daily.counts) throw new Error('備份格式不符，請選擇由本程式匯出的備份。');
+                const clean = freshState();
+                for (const [key, fallback] of Object.entries(DEFAULTS)) {
+                    if (!Object.hasOwn(data.settings, key)) continue;
+                    const value = data.settings[key];
+                    if (SELECTS[key]) {
+                        if (!SELECTS[key].includes(value)) throw new Error('備份內有無效的設定選項。');
+                    } else if (RANGES[key]) {
+                        const [min, max] = RANGES[key];
+                        if (typeof value !== 'number' || !Number.isFinite(value) || value < min || value > max) throw new Error('備份內的數值超出設定範圍。');
+                    } else if (typeof fallback === 'boolean') {
+                        if (typeof value !== 'boolean') throw new Error('備份內有無效的開關設定。');
+                    } else if (key === 'customImage') {
+                        if (!validImage(value)) throw new Error('備份的背景圖片格式或大小不符。');
+                    } else if (typeof value !== 'string' || value.length > (key === 'voice' ? 500 : 80)) throw new Error('備份內的文字格式不符。');
+                    clean.settings[key] = value;
+                }
+                for (const id of IDS) {
+                    for (const source of [data.counters, data.daily.counts]) {
+                        if (!Number.isSafeInteger(source[id]) || source[id] < 0) throw new Error('備份的誦持遍數不正確。');
+                    }
+                    if (data.daily.counts[id] > data.counters[id]) throw new Error('今日遍數不可大於累計遍數。');
+                    clean.counters[id] = data.counters[id];
+                    clean.daily.counts[id] = data.daily.counts[id];
+                }
+                if (typeof data.daily.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(data.daily.date) || data.daily.date > localDate()) throw new Error('備份的日期不正確。');
+                clean.daily.date = data.daily.date;
+                clean.settings.dedicationTarget = clean.settings.dedicationTarget.trim() || DEFAULTS.dedicationTarget;
+                if (clean.daily.date !== localDate()) clean.daily = { date: localDate(), counts: zeroCounts() };
+                return clean;
+            }
+
+            function storageWarning(message) {
+                storageHealthy = false;
+                $('storageNotice').textContent = message;
+                $('storageNotice').hidden = false;
+            }
+            function save() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                    storageHealthy = true;
+                    $('storageNotice').hidden = true;
+                    return true;
+                } catch (error) {
+                    storageWarning('本機儲存空間不足或被瀏覽器封鎖。本次記錄仍在畫面中，但關閉後可能遺失；請匯出備份，或移除自訂圖片後再試。');
+                    return false;
+                }
+            }
+            function load() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    state = raw ? validateState(JSON.parse(raw)) : freshState();
+                } catch (error) {
+                    state = freshState();
+                    storageWarning('無法讀取本機記錄。原有資料未被覆寫；你可以匯入備份，或調整設定以建立新記錄。');
+                }
+            }
+            function ensureDate() {
+                if (state.daily.date === localDate()) return;
+                state.daily = { date: localDate(), counts: zeroCounts() };
+                save();
+                renderCounts();
+            }
+            function toast(message) {
+                clearTimeout(toastTimer);
+                $('toast').textContent = message;
+                $('toast').classList.add('visible');
+                toastTimer = setTimeout(() => $('toast').classList.remove('visible'), 4800);
+            }
+
+            // All background artwork is original, inline SVG encoded as a data URI.
+            const svgFrame = inner => `<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1600" viewBox="0 0 1000 1600"><defs><radialGradient id="halo"><stop stop-color="#fff4c8" stop-opacity=".85"/><stop offset="1" stop-color="#d6c09a" stop-opacity="0"/></radialGradient><linearGradient id="paper" x2=".25" y2="1"><stop stop-color="#e3d5b6"/><stop offset="1" stop-color="#f6eddb"/></linearGradient></defs><path fill="url(#paper)" d="M0 0h1000v1600H0z"/>${inner}</svg>`;
+            const ART = {
+                guanyin: svgFrame('<ellipse cx="735" cy="400" rx="420" ry="520" fill="url(#halo)"/><g fill="none" stroke="#a28a55" stroke-width="2.5" opacity=".42"><circle cx="735" cy="360" r="200"/><circle cx="735" cy="360" r="178" stroke-width=".8"/><path d="M615 435c-10-130 8-212 120-257 112 45 130 127 120 257M666 335c0-95 138-95 138 0l-21 104-48 33-48-33zM690 343l26 4m38 0 26-4m-61 55q16 10 32 0M700 291q35-26 70 0M735 228v27M660 449c-88 95-68 213-137 369q214 67 427 0c-69-156-49-274-137-369M692 477l43 87 43-87M735 565v141m-48-43 48 43 48-43M613 680q-25 80-58 124m302-124q25 80 58 124M570 847q165 50 330 0M735 939c-81-8-145-44-162-90q91-12 162 54 71-66 162-54c-17 46-81 82-162 90z"/></g><g stroke="#ab9468" fill="none" opacity=".18"><path d="M-100 1250q250-90 500 0t650 0M-100 1270q250-90 500 0t650 0M-100 1295q250-90 500 0t650 0"/></g>'),
+                lotus: svgFrame('<ellipse cx="500" cy="900" rx="650" ry="700" fill="url(#halo)"/><g stroke="#a28a55" fill="#e6d6b1" fill-opacity=".3" stroke-width="2" opacity=".48"><path d="M500 1130c-180-180-120-350 0-490 120 140 180 310 0 490z"/><path d="M500 1130c-260 10-365-170-345-320 200 15 315 140 345 320zm0 0c260 10 365-170 345-320-200 15-315 140-345 320z"/><path d="M500 1170c-290 110-440-30-465-160 210-40 365 25 465 160zm0 0c290 110 440-30 465-160-210-40-365 25-465 160z"/><path d="M500 1200c-180 160-340 110-425 15 170-100 300-92 425-15zm0 0c180 160 340 110 425 15-170-100-300-92-425-15z"/><path d="M190 1300q310 80 620 0" fill="none"/></g>'),
+                water: svgFrame('<ellipse cx="720" cy="340" rx="360" ry="380" fill="url(#halo)"/><circle cx="720" cy="340" r="105" fill="#fff6d7" opacity=".7"/><g fill="none" stroke="#81988b" stroke-width="2" opacity=".27"><ellipse cx="650" cy="1100" rx="240" ry="23"/><ellipse cx="650" cy="1100" rx="370" ry="49"/><ellipse cx="650" cy="1100" rx="490" ry="79"/><ellipse cx="650" cy="1100" rx="630" ry="120"/><path d="M618 1000h165m-139-24h115m-100-25h88m-70-26h55m-44-27h31M0 1310q210-40 420 0t580 0M0 1360q210-40 420 0t580 0M0 1420q210-40 420 0t580 0"/></g>'),
+                temple: svgFrame('<circle cx="760" cy="300" r="100" fill="#fff6d7" opacity=".6"/><g fill="#7e887a"><path opacity=".10" d="M-80 1000 150 430l160 330 180-420 230 520 150-390 260 530v600H-80z"/><path opacity=".14" d="m-80 1350 250-540 190 340 220-520 230 510 170-370 180 480v350H-80z"/><path opacity=".12" d="m-80 1510 310-460 180 240 260-370 300 590v200H-80z"/></g><g fill="none" stroke="#756f55" stroke-width="3" opacity=".4"><path d="m580 1100 145-73 145 73q-145-30-290 0zm30 0v100h230v-100m-270 101h310m-200-91v90m90-90v90M725 1030v-40m-90 75 90-75 90 75M696 1200v-60h58v60M40 1400q250-55 470 0"/></g><g fill="none" stroke="#f2ead8" opacity=".7" stroke-width="40"><path d="M-100 980q350-100 720 0t480 0M-100 1280q350-100 720 0t480 0"/></g>')
+            };
+            const backgrounds = Object.fromEntries(['warm', 'ink', 'blue'].map(theme => [theme,
+                Object.fromEntries(Object.entries(ART).map(([key, original]) => {
+                    const svg = theme === 'ink'
+                        ? original.replaceAll('#e3d5b6', '#1b2423').replaceAll('#f6eddb', '#25302c').replaceAll('#fff4c8', '#76653e').replaceAll('#fff6d7', '#8e815e').replaceAll('#f2ead8', '#25302c')
+                        : theme === 'blue'
+                            ? original.replaceAll('#e3d5b6', '#cfdee7').replaceAll('#f6eddb', '#e9f4f7').replaceAll('#a28a55', '#5c8195').replaceAll('#fff4c8', '#f0f9fc').replaceAll('#fff6d7', '#f4fbfe').replaceAll('#f2ead8', '#e9f4f7')
+                            : original;
+                    return [key, `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`];
+                }))
+            ]));
+
+            function applyAppearance() {
+                const s = state.settings;
+                document.documentElement.dataset.theme = s.theme;
+                document.documentElement.style.setProperty('--sutra-size', `${s.fontSize}px`);
+                document.querySelector('meta[name="theme-color"]').content = { warm: '#f2ead8', ink: '#181c1c', blue: '#e4eef2' }[s.theme];
+                const bg = $('background');
+                bg.style.backgroundImage = `url("${s.customImage || backgrounds[s.theme][s.builtin]}")`;
+                bg.style.backgroundPosition = s.position;
+                bg.style.backgroundSize = s.scale;
+                bg.style.filter = `blur(${s.blur}px)`;
+                $('shade').style.opacity = s.dim / 100;
+                $('smoke').hidden = !s.incense;
+                document.querySelectorAll('.theme-option').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.theme === s.theme)));
+                $('imageHint').textContent = s.customImage ? '正使用自訂背景。圖片只儲存在此瀏覽器，不會上傳。' : '支援 PNG、JPEG、WebP、GIF，最大 2 MB。圖片只儲存在此瀏覽器，不會上傳。';
+            }
+            function syncSettings() {
+                const s = state.settings;
+                for (const key of ['dedicationTarget', 'target', 'delay', 'rate', 'fontSize', 'builtin', 'dim', 'blur', 'position', 'scale']) $(key).value = s[key];
+                for (const key of ['loop', 'opening', 'incense']) $(key).checked = s[key];
+                $('sutraSelect').value = s.selected;
+                updateOutputs();
+                applyAppearance();
+            }
+            function updateOutputs() {
+                const s = state.settings;
+                $('delayValue').textContent = `${s.delay} 秒`;
+                $('rateValue').textContent = `${s.rate.toFixed(1)} 倍`;
+                $('fontSizeValue').textContent = `${s.fontSize} 像素`;
+                $('dimValue').textContent = `${s.dim}% 遮暗`;
+                $('blurValue').textContent = `${s.blur} 像素`;
+            }
+            function setSettingsOpen(open) {
+                settingsOpen = open;
+                const panel = $('settingsPanel');
+                panel.inert = !open;
+                panel.classList.toggle('open', open);
+                $('settingsToggle').setAttribute('aria-expanded', String(open));
+                panel.style.maxHeight = open ? `${panel.scrollHeight}px` : '0px';
+                if (!open && panel.contains(document.activeElement)) $('settingsToggle').focus();
+            }
+            $('settingsToggle').addEventListener('click', () => setSettingsOpen(!settingsOpen));
+            $('closeSettings').addEventListener('click', () => setSettingsOpen(false));
+            $('settingsPanel').addEventListener('keydown', event => {
+                if (event.key === 'Escape') { setSettingsOpen(false); $('settingsToggle').focus(); }
+            });
+            if ('ResizeObserver' in window) new ResizeObserver(() => {
+                if (settingsOpen) $('settingsPanel').style.maxHeight = `${$('settingsPanel').scrollHeight}px`;
+            }).observe(document.querySelector('.settings'));
+            window.addEventListener('resize', () => {
+                if (settingsOpen) $('settingsPanel').style.maxHeight = `${$('settingsPanel').scrollHeight}px`;
+            });
+
+            function selectedSutra() { return SUTRAS.find(sutra => sutra.id === state.settings.selected); }
+            function textLines(text) {
+                // Keep phrase boundaries where possible; no utterance is excessively long.
+                return text.split(/\n+/).map(line => line.trim()).filter(Boolean).flatMap(line => {
+                    const phrases = line.match(/[^。！？；]+[。！？；]?/g) || [line];
+                    return phrases.flatMap(phrase => phrase.length > 64 ? (phrase.match(/.{1,48}(?:[，、：]|$)|.{1,48}/gu) || [phrase]) : [phrase]);
+                });
+            }
+            function makeLine(text, key) {
+                const p = document.createElement('p');
+                p.className = 'sutra-line';
+                p.textContent = text;
+                p.dataset.line = key;
+                return p;
+            }
+            function renderReader() {
+                const sutra = selectedSutra();
+                const fragment = document.createDocumentFragment();
+                const title = document.createElement('h2');
+                title.textContent = sutra.fullTitle;
+                const attribution = document.createElement('p');
+                attribution.className = 'attribution';
+                attribution.textContent = sutra.attribution;
+                fragment.append(title, attribution);
+                if (state.settings.opening) {
+                    const opening = document.createElement('div');
+                    opening.className = 'opening';
+                    const label = document.createElement('p');
+                    label.className = 'opening-label'; label.textContent = '開經偈'; opening.append(label);
+                    OPENING.forEach((line, index) => opening.append(makeLine(line, `opening-${index}`)));
+                    fragment.append(opening);
+                }
+                textLines(sutra.text).forEach((line, index) => fragment.append(makeLine(line, `sutra-${index}`)));
+                const note = document.createElement('p');
+                note.className = 'text-note'; note.textContent = `${sutra.note || ''}${sutra.note ? ' ' : ''}經文來源：${sutra.source}。咒語為漢字音譯，系統語音讀音未必等同傳統梵唄。`;
+                fragment.append(note);
+                $('reader').replaceChildren(fragment);
+                $('reader').scrollTop = 0;
+            }
+            function renderCounts(pulse = false) {
+                const id = state.settings.selected;
+                const total = state.counters[id];
+                const daily = state.daily.counts[id];
+                $('roundCount').textContent = String(total);
+                $('targetSummary').textContent = `今日 ${daily} 遍${state.settings.target ? ` ／ 目標 ${state.settings.target} 遍` : ' ／ 隨心誦持，不限遍數'}`;
+                const filled = total === 0 ? 0 : ((total - 1) % 12) + 1;
+                $('mala').replaceChildren(...Array.from({ length: 12 }, (_, index) => {
+                    const bead = document.createElement('span');
+                    bead.className = `bead${index < filled ? ' filled' : ''}${pulse && index === filled - 1 ? ' new' : ''}`;
+                    bead.setAttribute('aria-hidden', 'true');
+                    bead.title = `第 ${index + 1} 顆${index < filled ? '，已點亮' : ''}`;
+                    return bead;
+                }));
+                $('mala').setAttribute('aria-label', `十二顆念珠，已點亮 ${filled} 顆；此經累計 ${total} 遍`);
+                $('malaCaption').textContent = total ? `第 ${Math.ceil(total / 12)} 串念珠 · ${filled} / 12 顆` : '一遍一珠，念念相續';
+                $('todayDate').textContent = state.daily.date.replaceAll('-', ' / ');
+                $('dailyList').replaceChildren(...SUTRAS.map(sutra => {
+                    const span = document.createElement('span');
+                    span.append(document.createTextNode(sutra.title));
+                    const count = document.createElement('strong'); count.textContent = `${state.daily.counts[sutra.id]} 遍`;
+                    span.append(count); return span;
+                }));
+            }
+            function showDedication() {
+                $('dedicationFirst').textContent = `願以此功德，回向予${state.settings.dedicationTarget.trim() || '一切眾生'}。`;
+                $('dedication').hidden = false;
+            }
+            function clearHighlight() {
+                $('reader').querySelectorAll('.active').forEach(line => line.classList.remove('active'));
+            }
+            function highlight(key) {
+                clearHighlight();
+                const line = $('reader').querySelector(`[data-line="${key}"]`);
+                if (!line) return;
+                line.classList.add('active');
+                const reader = $('reader');
+                reader.scrollTo({ top: line.offsetTop - reader.offsetTop - reader.clientHeight / 2 + line.clientHeight / 2, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+            }
+            function updateControls() {
+                const busy = ['reading', 'waiting', 'paused'].includes(mode);
+                $('start').disabled = busy || mode === 'meditating' || !voices.length;
+                $('pause').disabled = !busy;
+                $('pause').textContent = mode === 'paused' ? '繼續' : '暫停';
+                $('pause').title = mode === 'paused' ? '從目前句子開頭繼續誦讀' : '暫停後，繼續時會由目前句子開頭重讀';
+                $('stop').disabled = !busy;
+            }
+            function voiceKey(voice) { return `${voice.voiceURI}|${voice.name}|${voice.lang}`; }
+            function isCantonese(voice) {
+                const language = voice.lang.replaceAll('_', '-').toLowerCase();
+                return /^yue(?:-|$)/.test(language) || language === 'zh-hk' || /^zh-(?:hant-)?hk$/.test(language);
+            }
+            function currentVoice() { return voices.find(voice => voiceKey(voice) === state.settings.voice) || voices[0]; }
+            function refreshVoices() {
+                if (!speechSupported) {
+                    $('voice').replaceChildren(new Option('此瀏覽器不支援語音誦讀', ''));
+                    $('voice').disabled = true;
+                    $('voiceHint').textContent = '請使用支援系統語音的 Safari 或 Chrome。仍可靜閱所有經文。';
+                    $('voiceNotice').textContent = '此瀏覽器不支援語音誦讀；經文仍可離線靜閱。';
+                    updateControls(); return;
+                }
+                voices = synth.getVoices().filter(isCantonese).sort((a, b) => {
+                    const priority = voice => (/^yue-hk$/i.test(voice.lang.replaceAll('_', '-')) ? 0 : 2) + (voice.localService ? 0 : 1);
+                    return priority(a) - priority(b) || a.name.localeCompare(b.name, 'zh-HK');
+                });
+                const unique = new Map(voices.map(voice => [voiceKey(voice), voice])); voices = [...unique.values()];
+                $('voice').replaceChildren(...(voices.length ? voices.map(voice => new Option(`${voice.name}（${voice.lang} · ${voice.localService ? '裝置內建' : '可能需連線'}）`, voiceKey(voice))) : [new Option('未偵測到粵語語音', '')]));
+                $('voice').disabled = !voices.length;
+                if (voices.length) {
+                    const voice = currentVoice();
+                    $('voice').value = voiceKey(voice);
+                    $('voiceHint').textContent = `找到 ${voices.length} 個粵語聲音。只使用粵語，不會切換普通話。`;
+                    $('voiceNotice').textContent = voice.localService ? '粵語誦持 · 裝置內建語音 · 一遍一念，從容讀起' : '目前聲音可能需要網絡；如需完全離線，請在設定選擇裝置內建語音。';
+                } else {
+                    $('voiceHint').textContent = '請先在裝置的語音／輔助使用設定下載香港粵語聲音，再按「重新偵測語音」；部分瀏覽器需重新開啟。';
+                    $('voiceNotice').textContent = '未找到粵語聲音。請到設定查看安裝指引；不會以普通話代讀。';
+                }
+                updateControls();
+            }
+            function checkVoice() {
+                const voice = currentVoice();
+                if (!voice) { toast('未找到粵語語音，請先在裝置下載香港粵語聲音。'); return null; }
+                if (!navigator.onLine && !voice.localService) { toast('此聲音可能需要連線。請在設定選擇裝置內建的粵語聲音。'); return null; }
+                return voice;
+            }
+            async function requestWakeLock() {
+                if (!navigator.wakeLock || document.visibilityState !== 'visible' || !['reading', 'waiting', 'meditating'].includes(mode)) return;
+                if (wakeLock && !wakeLock.released) return;
+                const token = ++wakeGeneration;
+                try {
+                    const lock = await navigator.wakeLock.request('screen');
+                    if (token !== wakeGeneration || !['reading', 'waiting', 'meditating'].includes(mode)) { await lock.release(); return; }
+                    wakeLock = lock;
+                    lock.addEventListener('release', () => { if (wakeLock === lock) wakeLock = null; });
+                } catch (error) { /* Screen wake lock is optional and often unavailable for local files. */ }
+            }
+            function releaseWakeLock() {
+                ++wakeGeneration;
+                const lock = wakeLock; wakeLock = null;
+                if (lock && !lock.released) lock.release().catch(() => {});
+            }
+            function cancelSpeech() {
+                ++generation;
+                clearTimeout(speechWatchdog); speechWatchdog = null;
+                if (speechSupported) synth.cancel();
+                activeUtterance = null;
+            }
+            function stopRecitation(message = '已停止 · 可重新開始') {
+                clearTimeout(roundTimer); roundTimer = null;
+                cancelSpeech();
+                mode = 'idle'; queue = []; lineIndex = 0; waitRemaining = 0;
+                clearHighlight();
+                $('lineProgress').textContent = '';
+                $('readingStatus').textContent = message;
+                releaseWakeLock(); updateControls();
+            }
+            function beginRound() {
+                ensureDate();
+                if (state.settings.target && state.daily.counts[state.settings.selected] >= state.settings.target) {
+                    stopRecitation('今日功課圓滿'); toast('功課圓滿　隨喜讚歎 🙏'); return;
+                }
+                renderReader();
+                queue = [];
+                if (state.settings.opening) OPENING.forEach((text, index) => queue.push({ text, key: `opening-${index}` }));
+                textLines(selectedSutra().text).forEach((text, index) => queue.push({ text, key: `sutra-${index}` }));
+                lineIndex = 0; mode = 'reading'; updateControls(); requestWakeLock(); speakLine();
+            }
+            function speakLine() {
+                if (mode !== 'reading') return;
+                if (lineIndex >= queue.length) { completeRound(); return; }
+                const voice = checkVoice();
+                if (!voice) { stopRecitation('語音未就緒 · 請查看設定'); return; }
+                const token = generation;
+                const line = queue[lineIndex];
+                const utterance = new SpeechSynthesisUtterance(line.text);
+                activeUtterance = utterance;
+                utterance.voice = voice; utterance.lang = 'yue-HK'; utterance.rate = state.settings.rate; utterance.pitch = 1; utterance.volume = 1;
+                let ended = false;
+                const isCurrent = () => token === generation && mode === 'reading' && activeUtterance === utterance && !ended;
+                $('readingStatus').textContent = line.key.startsWith('opening') ? '誦讀開經偈' : `正在誦讀${selectedSutra().title}`;
+                $('lineProgress').textContent = `${lineIndex + 1} / ${queue.length}`;
+                highlight(line.key);
+                clearTimeout(speechWatchdog);
+                speechWatchdog = setTimeout(() => {
+                    if (isCurrent()) { stopRecitation('語音未能啟動 · 請重試'); toast('系統語音沒有回應。請確認已下載粵語聲音，並按「開始誦讀」重試。'); }
+                }, 20000);
+                utterance.onstart = () => { if (isCurrent()) { clearTimeout(speechWatchdog); speechWatchdog = null; } };
+                utterance.onend = () => {
+                    if (!isCurrent()) return;
+                    ended = true; clearTimeout(speechWatchdog); activeUtterance = null;
+                    lineIndex += 1; speakLine();
+                };
+                utterance.onerror = event => {
+                    if (!isCurrent()) return;
+                    ended = true;
+                    stopRecitation('誦讀中斷 · 此遍未計數');
+                    toast(event.error === 'network' ? '語音需要網絡。請改選裝置內建粵語聲音。' : '系統語音中斷，此遍未計數。請重新開始或選擇另一個粵語聲音。');
+                };
+                try { synth.speak(utterance); } catch (error) { stopRecitation('語音未能啟動'); toast('無法啟動系統語音，請重新開啟瀏覽器再試。'); }
+            }
+            function completeRound() {
+                // Enter a non-reading state first so duplicate native end events cannot count twice.
+                mode = 'waiting'; clearHighlight(); ensureDate();
+                const id = state.settings.selected;
+                state.counters[id] = Math.min(Number.MAX_SAFE_INTEGER, state.counters[id] + 1);
+                state.daily.counts[id] = Math.min(Number.MAX_SAFE_INTEGER, state.daily.counts[id] + 1);
+                save(); renderCounts(true); showDedication();
+                const reached = state.settings.target && state.daily.counts[id] >= state.settings.target;
+                if (reached || !state.settings.loop) {
+                    stopRecitation(reached ? '今日功課圓滿' : '一遍圓滿 · 已為你記錄');
+                    toast(reached ? '功課圓滿　隨喜讚歎 🙏' : '誦持一遍，功德迴向 🙏'); return;
+                }
+                waitRemaining = state.settings.delay * 1000;
+                scheduleNextRound();
+            }
+            function scheduleNextRound() {
+                mode = 'waiting'; waitDeadline = Date.now() + waitRemaining;
+                requestWakeLock();
+                $('readingStatus').textContent = waitRemaining ? `一遍圓滿 · ${Math.ceil(waitRemaining / 1000)} 秒後繼續` : '一遍圓滿 · 準備繼續';
+                $('lineProgress').textContent = ''; updateControls();
+                clearTimeout(roundTimer);
+                roundTimer = setTimeout(() => {
+                    if (mode !== 'waiting') return;
+                    if (!state.settings.loop) { stopRecitation('一遍圓滿 · 已停止循環'); return; }
+                    beginRound();
+                }, waitRemaining);
+            }
+            $('start').addEventListener('click', () => {
+                if (mode !== 'idle' || !checkVoice()) return;
+                cancelSpeech(); $('dedication').hidden = true; beginRound();
+            });
+            $('stop').addEventListener('click', () => stopRecitation());
+            $('pause').addEventListener('click', () => {
+                if (mode === 'paused') {
+                    if (!checkVoice()) return;
+                    if (pausedStage === 'waiting') scheduleNextRound();
+                    else { mode = 'reading'; updateControls(); requestWakeLock(); speakLine(); }
+                } else if (mode === 'reading' || mode === 'waiting') {
+                    pausedStage = mode;
+                    if (mode === 'waiting') { waitRemaining = Math.max(0, waitDeadline - Date.now()); clearTimeout(roundTimer); }
+                    mode = 'paused'; cancelSpeech(); releaseWakeLock();
+                    $('readingStatus').textContent = '已暫停 · 繼續時由本句開頭誦讀'; updateControls();
+                }
+            });
+
+            function applySetting(key, value) {
+                state.settings[key] = value;
+                updateOutputs(); applyAppearance(); renderCounts();
+                if (key === 'opening' && mode === 'idle') renderReader();
+                if (key === 'dedicationTarget' && !$('dedication').hidden) showDedication();
+                save();
+            }
+            document.querySelectorAll('.theme-option').forEach(button => button.addEventListener('click', () => applySetting('theme', button.dataset.theme)));
+            for (const key of ['loop', 'opening', 'incense']) $(key).addEventListener('change', event => {
+                applySetting(key, event.target.checked);
+                if (key === 'loop' && !event.target.checked && (mode === 'waiting' || (mode === 'paused' && pausedStage === 'waiting'))) stopRecitation('一遍圓滿 · 已停止循環');
+            });
+            for (const key of ['delay', 'rate', 'fontSize', 'dim', 'blur']) $(key).addEventListener('input', event => applySetting(key, Number(event.target.value)));
+            for (const key of ['target', 'builtin', 'position', 'scale']) $(key).addEventListener('change', event => applySetting(key, key === 'target' ? Number(event.target.value) : event.target.value));
+            $('dedicationTarget').addEventListener('input', event => applySetting('dedicationTarget', event.target.value.slice(0, 80)));
+            $('voice').addEventListener('change', event => { state.settings.voice = event.target.value; save(); refreshVoices(); });
+            $('refreshVoices').addEventListener('click', () => { refreshVoices(); toast(voices.length ? `已找到 ${voices.length} 個粵語聲音。` : '未找到粵語聲音，請先在裝置設定下載。'); });
+            $('sutraSelect').addEventListener('change', event => {
+                stopRecitation('靜心，準備誦持');
+                state.settings.selected = event.target.value;
+                $('dedication').hidden = true;
+                ensureDate(); renderReader(); renderCounts(); save();
+            });
+
+            function readFile(file, dataURL = false) {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(reader.result);
+                    reader.onerror = () => reject(new Error('無法讀取檔案，請重新選擇。'));
+                    reader.onabort = () => reject(new Error('已取消讀取檔案。'));
+                    if (dataURL) reader.readAsDataURL(file); else reader.readAsText(file, 'UTF-8');
+                });
+            }
+            function verifyImage(data) {
+                if (!data) return Promise.resolve();
+                return new Promise((resolve, reject) => {
+                    const image = new Image();
+                    image.onload = () => image.naturalWidth && image.naturalHeight ? resolve() : reject(new Error('圖片內容無法辨識。'));
+                    image.onerror = () => reject(new Error('圖片已損壞或格式不受支援。'));
+                    image.src = data;
+                });
+            }
+            $('imageUploadButton').addEventListener('click', () => $('imageUpload').click());
+            $('imageUpload').addEventListener('change', async event => {
+                const file = event.target.files[0]; event.target.value = '';
+                if (!file) return;
+                const operation = ++imageOperation;
+                try {
+                    if (!['image/png', 'image/jpeg', 'image/webp', 'image/gif'].includes(file.type) || file.size > MAX_IMAGE_BYTES) throw new Error('請選擇不超過 2 MB 的 PNG、JPEG、WebP 或 GIF 圖片。');
+                    const data = await readFile(file, true);
+                    if (!validImage(data)) throw new Error('圖片格式不受支援。');
+                    await verifyImage(data);
+                    if (operation !== imageOperation) return;
+                    const previous = state.settings.customImage;
+                    state.settings.customImage = data;
+                    if (!save()) { state.settings.customImage = previous; toast('儲存空間不足，未套用此圖片。請先匯出備份或選擇較小圖片。'); return; }
+                    applyAppearance(); toast('已儲存自訂背景，圖片沒有上傳。');
+                } catch (error) { if (operation === imageOperation) toast(error.message); }
+            });
+            $('resetBackground').addEventListener('click', () => { ++imageOperation; applySetting('customImage', ''); toast('已重設為內建背景。'); });
+            $('exportData').addEventListener('click', () => {
+                ensureDate();
+                const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a'); link.href = url; link.download = `觀音誦經-備份-${localDate()}.json`;
+                document.body.append(link); link.click(); link.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 30000);
+                toast('已建立備份，請在瀏覽器的下載項目或分享選單儲存。');
+            });
+            $('importButton').addEventListener('click', () => $('importData').click());
+            $('importData').addEventListener('change', async event => {
+                const file = event.target.files[0]; event.target.value = '';
+                if (!file) return;
+                try {
+                    if (file.size > MAX_BACKUP_BYTES) throw new Error('備份檔案過大，請選擇本程式匯出的 JSON 檔案（上限 4 MB）。');
+                    const imported = validateState(JSON.parse(await readFile(file)));
+                    await verifyImage(imported.settings.customImage);
+                    if (mode === 'meditating') { toast('靜坐期間不會匯入資料。請返回誦經後重新匯入。'); return; }
+                    if (!window.confirm('匯入會取代此裝置的全部設定、累計遍數、今日功課及自訂背景，並停止目前誦讀。確定匯入？')) return;
+                    // Persist before replacing live state: a failed import never destroys current data.
+                    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(imported)); }
+                    catch (error) { throw new Error('儲存空間不足或被封鎖，未匯入；原有資料保持不變。'); }
+                    ++imageOperation; stopRecitation('備份已匯入 · 可開始誦持'); state = imported;
+                    storageHealthy = true; $('storageNotice').hidden = true; $('dedication').hidden = true;
+                    syncSettings(); renderReader(); renderCounts(); refreshVoices(); toast('備份已匯入。');
+                } catch (error) { toast(error instanceof SyntaxError ? '不是有效的 JSON 備份，原有資料保持不變。' : error.message); }
+            });
+
+            function timerTick() {
+                if (mode !== 'meditating' || timerFinished) return;
+                const seconds = Math.max(0, Math.ceil((timerDeadline - Date.now()) / 1000));
+                $('countdown').textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+                if (seconds === 0) finishTimer();
+            }
+            function speakTimerEnd() {
+                const voice = currentVoice();
+                if (!speechSupported || !voice || (!navigator.onLine && !voice.localService)) { $('timerHint').textContent = '靜坐圓滿。未有可用的離線粵語聲音。'; return; }
+                const token = generation;
+                const utterance = new SpeechSynthesisUtterance('靜坐圓滿');
+                activeUtterance = utterance;
+                utterance.voice = voice; utterance.lang = 'yue-HK'; utterance.rate = .8;
+                utterance.onend = () => { if (generation === token) activeUtterance = null; };
+                utterance.onerror = () => { if (generation === token) { activeUtterance = null; $('timerHint').textContent = '靜坐圓滿。語音提示未能播放，願身心安住。'; } };
+                try { synth.speak(utterance); } catch (error) { $('timerHint').textContent = '靜坐圓滿。願身心安住。'; }
+            }
+            function finishTimer() {
+                timerFinished = true; clearInterval(timerInterval); timerInterval = null;
+                $('timerHeading').textContent = '靜坐圓滿'; $('timerHint').textContent = '願這一刻的安定，伴你回到日常。';
+                $('exitTimer').textContent = '返回誦經'; releaseWakeLock(); speakTimerEnd();
+            }
+            function startTimer(minutes) {
+                timerReturnFocus = document.activeElement;
+                stopRecitation('靜坐中'); mode = 'meditating'; timerFinished = false;
+                const token = ++timerGeneration;
+                timerDeadline = Date.now() + minutes * 60000;
+                $('timerPanel').hidden = false; $('mainContent').inert = true;
+                $('timerHeading').textContent = '靜坐片刻'; $('timerHint').textContent = voices.length ? '時間到，輕聲提醒。請保持此頁開啟。' : '未偵測到粵語聲音，時間到會顯示完成提示。';
+                $('exitTimer').textContent = '提早結束'; $('exitTimer').focus();
+                timerTick();
+                timerInterval = setInterval(() => { if (token === timerGeneration) timerTick(); }, 250);
+                updateControls(); requestWakeLock();
+            }
+            function exitTimer() {
+                ++timerGeneration; clearInterval(timerInterval); timerInterval = null;
+                cancelSpeech(); $('timerPanel').hidden = true; $('mainContent').inert = false;
+                mode = 'idle'; releaseWakeLock(); updateControls();
+                $('readingStatus').textContent = timerFinished ? '靜坐圓滿 · 可開始誦持' : '靜坐已結束 · 可開始誦持';
+                if (timerReturnFocus && timerReturnFocus.isConnected) timerReturnFocus.focus();
+            }
+            document.querySelectorAll('[data-minutes]').forEach(button => button.addEventListener('click', () => startTimer(Number(button.dataset.minutes))));
+            $('exitTimer').addEventListener('click', exitTimer);
+            $('timerPanel').addEventListener('keydown', event => {
+                if (event.key === 'Escape') exitTimer();
+                if (event.key === 'Tab') { event.preventDefault(); $('exitTimer').focus(); }
+            });
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState !== 'visible') {
+                    // Pause at the current phrase rather than silently counting interrupted speech.
+                    if (mode === 'reading' || mode === 'waiting') {
+                        pausedStage = mode;
+                        if (mode === 'waiting') { waitRemaining = Math.max(0, waitDeadline - Date.now()); clearTimeout(roundTimer); }
+                        mode = 'paused'; cancelSpeech(); releaseWakeLock(); updateControls();
+                        $('readingStatus').textContent = '已暫停 · 返回後按「繼續」';
+                    }
+                } else {
+                    ensureDate();
+                    if (mode === 'meditating') { timerTick(); if (!timerFinished) requestWakeLock(); }
+                    else requestWakeLock();
+                }
+            });
+            window.addEventListener('pagehide', () => { cancelSpeech(); releaseWakeLock(); });
+            window.addEventListener('online', refreshVoices);
+            window.addEventListener('offline', refreshVoices);
+            // Only adopt another tab's changes while idle; never overwrite an active local round.
+            window.addEventListener('storage', event => {
+                if (event.key !== STORAGE_KEY || !event.newValue) return;
+                if (mode !== 'idle') { toast('另一分頁已更新記錄。為免互相覆寫，請只在一個分頁誦持。'); return; }
+                try {
+                    const incoming = validateState(JSON.parse(event.newValue));
+                    state = incoming; syncSettings(); renderReader(); renderCounts(); refreshVoices();
+                    $('dedication').hidden = true; toast('已同步另一分頁的記錄。');
+                } catch (error) { /* Ignore malformed storage changes. */ }
+            });
+
+            load();
+            $('sutraSelect').replaceChildren(...SUTRAS.map(sutra => new Option(sutra.title, sutra.id)));
+            syncSettings(); renderReader(); renderCounts(); refreshVoices();
+            if (speechSupported) {
+                synth.addEventListener('voiceschanged', refreshVoices);
+                setTimeout(refreshVoices, 400); setTimeout(refreshVoices, 1600);
+            }
+            // Date-based counters follow the local calendar, not UTC or elapsed 24-hour periods.
+            dateTimer = setInterval(ensureDate, 15000);
+        });
+    </script>
+</body>
+</html>
