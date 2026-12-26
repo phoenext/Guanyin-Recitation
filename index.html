@@ -116,11 +116,6 @@
         .opening { margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
         .opening .sutra-line { font-size: max(17px, calc(var(--sutra-size) - 5px)); line-height: 1.7; padding-block: 2px; }
         .opening-label { margin: 0 12px 7px; color: var(--muted); font-size: 12px; }
-        .reading-mode { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 24px; border-top: 1px solid var(--line); background: var(--wash); }
-        .reading-mode label { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; font-size: 13px; }
-        .reading-mode svg { width: 20px; height: 20px; color: var(--gold); flex: 0 0 auto; }
-        .reading-mode .toggle { margin-block: 0; }
-        .reading-mode small { display: block; color: var(--muted); font-size: 11px; }
         .reader-end { margin: 22px 12px 0; padding-top: 18px; border-top: 1px solid var(--line); text-align: center; color: var(--muted); font: 400 14px/1.8 var(--serif); }
         .controls { padding: 17px 20px 19px; border-top: 1px solid var(--line); display: grid; grid-template-columns: 1.7fr 1fr 1fr; gap: 9px; background: var(--card); }
         .controls button { padding-inline: 8px; font-size: 14px; }
@@ -214,7 +209,6 @@
             .controls { padding: 14px 12px; gap: 6px; }
             .settings { padding: 19px; }
             .settings-heading { margin: -19px -19px 10px; padding: 14px 19px 10px; top: -19px; }
-            .reading-mode { padding: 8px 16px; }
             .theme-options { gap: 5px; }
             .theme-option { font-size: 11px; }
             .theme-option::before { margin-right: 4px; width: 12px; height: 12px; }
@@ -237,7 +231,6 @@
         .target-line { grid-column: 1 / -1; margin-top: 7px; }
         .mala { grid-column: 1 / -1; margin: 9px auto 4px; }
         .mala-caption { grid-column: 1 / -1; }
-        .reading-mode { padding: 5px 20px; flex: 0 0 auto; }
         .reading-header { padding: 7px 20px; flex: 0 0 auto; }
         .reader { flex: 1 1 0; height: auto; min-height: 100px; padding: 18px 16px 24px; position: relative; overflow-x: hidden; }
         .reader h2 { font-size: 20px; margin-bottom: 16px; }
@@ -260,7 +253,6 @@
             .target-line { margin-top: 4px; }
             .mala { margin-block: 7px 2px; }
             .mala-caption { display: none; }
-            .reading-mode { padding-block: 2px; }
             .controls { padding-block: 7px; }
         }
         @media (max-height: 480px) and (min-width: 500px) {
@@ -272,12 +264,18 @@
             .target-line { grid-column: 1; grid-row: 2; text-align: left; margin-top: 3px; }
             .mala { grid-column: 2; grid-row: 2; margin: 3px 0; gap: 6px; }
             .bead { width: 12px; height: 12px; }
-            .reading-mode { padding-block: 0; }
-            .reading-mode small { display: none; }
             .reading-header { padding-block: 4px; }
             .reader { min-height: 64px; padding-block: 10px; }
             .controls { padding-block: 6px; }
         }
+        :root:lang(en) .theme-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        :root:lang(en) .theme-option { font-size: 11px; padding-inline: 3px; }
+        :root:lang(en) .theme-option::before { width: 10px; height: 10px; margin-right: 4px; }
+        :root:lang(en) .controls button { font-size: 13px; }
+        :root:lang(en) .count-label { font-size: 10px; max-width: 42px; white-space: normal; line-height: 1.3; }
+        :root:lang(en) #roundCount { font-size: 32px; }
+        :root:lang(en) .month-day small { font-size: 8px; }
+        :root:lang(en) .daily-list { font-size: 11px; }
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
         }
@@ -311,6 +309,7 @@
         <section id="settingsPanel" class="settings-shell" aria-labelledby="settingsHeading" inert>
             <div class="settings card">
                 <div class="settings-heading"><h2 id="settingsHeading">隨心設定</h2><button id="closeSettings" type="button" aria-label="關閉設定">✕</button></div>
+                <div class="setting"><label class="setting-title" for="uiLanguage">介面語言 / Interface language</label><select id="uiLanguage"><option value="zh-Hant">繁體中文（預設）</option><option value="en">English</option></select><p class="hint">只切換按鈕、設定與提示；經文與粵語誦讀不變。</p></div>
                 <div class="setting">
                     <div class="setting-title" id="themeLabel">外觀主題</div>
                     <div class="theme-options" role="group" aria-labelledby="themeLabel">
@@ -326,11 +325,12 @@
                 <div class="setting"><div class="toggle-row"><label for="haptics">完成一遍輕震提示</label><input id="haptics" class="toggle" type="checkbox" role="switch"></div><p class="hint">需裝置支援震動；不支援時自動略過。</p></div>
                 <div class="setting"><label class="setting-title" for="target">功課目標</label><select id="target"><option value="0">不限遍數</option><option value="3">每日 3 遍</option><option value="7">每日 7 遍</option><option value="21">每日 21 遍</option><option value="49">每日 49 遍</option><option value="108">每日 108 遍</option></select><p class="hint">以目前經典的今日遍數計算，完成目標即停止。連續模式且不限遍數時，會誦讀至按下停止。</p></div>
                 <div class="setting"><div class="toggle-row"><label for="loop">誦讀模式<span class="hint" style="display:block">預設連續誦讀；關閉則讀完一遍停止。</span></label><input class="toggle" id="loop" type="checkbox" role="switch"></div></div>
-                <div class="setting"><div class="toggle-row"><label for="opening">開經偈<span class="hint" style="display:block">每遍經文開始前，先誦開經偈。</span></label><input class="toggle" id="opening" type="checkbox" role="switch"></div></div>
+                <div class="setting"><div class="toggle-row"><label for="opening">開經偈<span class="hint" style="display:block">每次按「開始誦讀」先誦一次；循環及「再誦一遍」不重複。</span></label><input class="toggle" id="opening" type="checkbox" role="switch"></div></div>
                 <div class="setting"><div class="setting-title">靜坐計時</div><div class="timer-presets" role="group" aria-label="靜坐時長"><button type="button" data-minutes="5">5 分鐘</button><button type="button" data-minutes="10">10 分鐘</button><button type="button" data-minutes="15">15 分鐘</button><button type="button" data-minutes="30">30 分鐘</button></div><p class="hint">開始靜坐會停止誦讀；時間到以粵語提示。鎖屏或切換程式可能令提示延後至返回時播放。</p></div>
                 <div class="setting"><label class="setting-title" for="delay">讀完間隔<output id="delayValue" for="delay"></output></label><input id="delay" type="range" min="0" max="10" step="1"></div>
                 <div class="setting"><label class="setting-title" for="rate">語速<output id="rateValue" for="rate"></output></label><input id="rate" type="range" min="0.6" max="1.5" step="0.1"></div>
                 <div class="setting"><label class="setting-title" for="voice">語音</label><select id="voice" aria-describedby="voiceHint"></select><p class="hint" id="voiceHint">正在尋找裝置的粵語語音…</p><button id="refreshVoices" type="button" style="margin-top:8px">重新偵測語音</button></div>
+                <div class="setting"><div class="toggle-row"><label for="pronunciationHints">佛教詞語讀音提示</label><input id="pronunciationHints" class="toggle" type="checkbox" role="switch"></div><p class="hint">粵音提示：「般若」bo1 je5、「涅槃」nip6 pun4、「薩婆訶」的「訶」ho1。只在語音使用「波惹」「涅盤」「薩婆苛」，經文原字不變；不代表所有咒音已校正。</p><button id="previewPronunciation" type="button">試聽「般若、涅槃、薩婆訶」</button><p class="hint">請用裝置試聽，再選擇較合適的粵語聲音。系統聲音及咒語讀音仍可能不準；不會播放普通話。</p></div>
                 <div class="setting"><label class="setting-title" for="fontSize">字體大小<output id="fontSizeValue" for="fontSize"></output></label><input id="fontSize" type="range" min="17" max="36" step="1"></div>
                 <div class="setting">
                     <div class="setting-title">誦經照片</div>
@@ -353,18 +353,14 @@
                 <div id="mala" class="mala" role="img" aria-label="十二顆念珠，尚未完成誦持"></div>
                 <p id="malaCaption" class="mala-caption sr-only">一遍一珠，念念相續</p>
             </div>
-            <div class="reading-mode">
-                <label for="loopQuick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M19 8a7 7 0 0 0-12-3L4 8m0-5v5h5M5 16a7 7 0 0 0 12 3l3-3m0 5v-5h-5"/></svg><span id="loopModeLabel">連續誦讀<small id="loopModeHint">每遍後稍歇，再從頭誦持</small></span></label>
-                <input class="toggle" id="loopQuick" type="checkbox" role="switch" aria-labelledby="loopModeLabel">
-            </div>
             <div class="reading-header"><span class="status-dot" aria-hidden="true"></span><span id="readingStatus" role="status">靜心，準備誦持</span><span id="lineProgress"></span></div>
-            <div id="reader" class="reader" tabindex="0" role="region" aria-label="經文閱讀區"></div>
+            <div id="reader" lang="zh-Hant" class="reader" tabindex="0" role="region" aria-label="經文閱讀區"></div>
             <div class="controls"><button id="start" class="primary" type="button">開始誦讀</button><button id="pause" type="button" disabled>暫停</button><button id="stop" type="button" disabled>停止</button></div>
             <div id="moreRoundArea" class="practice-footer" hidden><button id="oneMore" type="button">再誦一遍</button></div>
         </section>
         <p class="shortcut-help">鍵盤：空白鍵開始／暫停；閱讀區內 ↑ ↓ 瀏覽經文，誦讀時先暫停再移動。</p>
         <p id="voiceNotice" class="voice-notice" role="status">正在偵測粵語語音。經文可隨時靜閱。</p>
-        <section id="dedication" class="dedication card" aria-labelledby="dedicationHeading" hidden><h2 id="dedicationHeading">誦持功德 · 至心迴向</h2><p id="dedicationFirst"></p><p>上報四重恩，下濟三途苦。</p><p>若有見聞者，悉發菩提心。</p><p>盡此一報身，同生極樂國。</p></section>
+        <section id="dedication" lang="zh-Hant" class="dedication card" aria-labelledby="dedicationHeading" hidden><h2 id="dedicationHeading">誦持功德 · 至心迴向</h2><p id="dedicationFirst"></p><p>上報四重恩，下濟三途苦。</p><p>若有見聞者，悉發菩提心。</p><p>盡此一報身，同生極樂國。</p></section>
         <details id="practiceRecords" class="daily card"><summary id="dailyHeading">誦持記錄<span id="todayDate"></span></summary><div id="dailyList" class="daily-list"></div><div class="month-toolbar"><button id="previousMonth" type="button" aria-label="上一個月">‹</button><strong id="monthTitle"></strong><button id="nextMonth" type="button" aria-label="下一個月">›</button></div><p id="historySummary"></p><div id="monthGrid" class="month-grid" role="group" aria-label="本機誦持月曆"></div><p id="historyDay" role="status">選擇日期查看遍數。歷史只記錄功能啟用後的功課。</p></details>
         <p class="privacy">經文與記錄留在此處，安心離線使用。</p>
         <footer>Powered by Phoenext Media</footer>
@@ -432,6 +428,195 @@
     }
 ]
     </script>
+    <script id="ui-english" type="application/json">
+{
+    "介面語言 / Interface language": "Interface language / 介面語言",
+    "繁體中文（預設）": "繁體中文 (default)",
+    "只切換按鈕、設定與提示；經文與粵語誦讀不變。": "Changes controls, settings and messages only. Scripture and Cantonese recitation stay unchanged.",
+    "設定": "Settings",
+    "隨心設定": "Settings",
+    "關閉設定": "Close settings",
+    "外觀主題": "Appearance",
+    "暖金禪意": "Warm gold",
+    "墨色暗調": "Dark ink",
+    "清淨藍調": "Soft blue",
+    "迴向對象": "Dedication recipient",
+    "按「停止」後，以粵語誦讀迴向文一次。可填寫祖先或家人；留空即迴向一切眾生。": "Stop reads the dedication once in Cantonese. Enter ancestors or family; leave blank for all beings.",
+    "迴向範本（此部經典）": "Dedication for this scripture",
+    "完整迴向文": "Full dedication",
+    "簡短迴向": "Short dedication",
+    "身心安穩": "Peace and well-being",
+    "範本可為各部經典分別保存；只在按「停止」後誦讀一次。": "Saved separately for each scripture. Read once only after you press Stop.",
+    "誦讀時保持螢幕常亮": "Keep screen on while reading",
+    "準備偵測螢幕常亮支援": "Checking screen wake lock support…",
+    "重試螢幕常亮": "Retry screen wake lock",
+    "只在誦讀、間隔及靜坐期間申請；暫停或停止即釋放。省電模式、權限或系統限制仍可能令常亮失效。": "Active during recitation, round breaks and meditation. Released when paused or stopped. Battery saving, permissions or system limits may prevent it.",
+    "長者閱讀模式": "Large-text mode",
+    "較大的經文字體與操作按鈕；關閉後還原自選字體大小。": "Larger scripture text and controls. Turn off to restore your chosen text size.",
+    "完成一遍輕震提示": "Vibrate after each round",
+    "需裝置支援震動；不支援時自動略過。": "Requires device vibration support; ignored where unavailable.",
+    "功課目標": "Daily target",
+    "不限遍數": "Unlimited rounds",
+    "以目前經典的今日遍數計算，完成目標即停止。連續模式且不限遍數時，會誦讀至按下停止。": "Uses today's count for this scripture and stops at the target. With repeat on and no limit, reading continues until Stop.",
+    "誦讀模式": "Repeat reading",
+    "預設連續誦讀；關閉則讀完一遍停止。": "Repeat is on by default. Turn off to stop after one round.",
+    "開經偈": "Opening verse",
+    "每次按「開始誦讀」先誦一次；循環及「再誦一遍」不重複。": "Read once when you press Start, not again during repeats or One more round.",
+    "靜坐計時": "Meditation timer",
+    "靜坐時長": "Meditation duration",
+    "開始靜坐會停止誦讀；時間到以粵語提示。鎖屏或切換程式可能令提示延後至返回時播放。": "Starting meditation stops recitation. A Cantonese prompt marks the end. Locking the screen or changing apps may delay the prompt until you return.",
+    "讀完間隔": "Break between rounds",
+    "語速": "Speech rate",
+    "語音": "Cantonese voice",
+    "正在尋找裝置的粵語語音…": "Finding Cantonese voices on this device…",
+    "重新偵測語音": "Refresh voices",
+    "佛教詞語讀音提示": "Buddhist pronunciation hints",
+    "粵音提示：「般若」bo1 je5、「涅槃」nip6 pun4、「薩婆訶」的「訶」ho1。只在語音使用「波惹」「涅盤」「薩婆苛」，經文原字不變；不代表所有咒音已校正。": "Cantonese hints: 般若 bo1 je5, 涅槃 nip6 pun4, and 訶 ho1 in 薩婆訶. Speech uses 波惹, 涅盤 and 薩婆苛; scripture is unchanged. Other mantra sounds are not validated.",
+    "試聽「般若、涅槃、薩婆訶」": "Preview 般若, 涅槃 and 薩婆訶",
+    "請用裝置試聽，再選擇較合適的粵語聲音。系統聲音及咒語讀音仍可能不準；不會播放普通話。": "Preview on your device to choose a suitable Cantonese voice. System voices and mantra pronunciation may still be inaccurate. No Mandarin fallback.",
+    "字體大小": "Scripture text size",
+    "誦經照片": "Practice photo",
+    "上傳照片": "Choose photo",
+    "移除照片": "Remove photo",
+    "選擇誦經照片": "Choose a practice photo",
+    "照片大小": "Photo size",
+    "照片置於念珠上方，不是背景。保留原比例，支援 PNG、JPEG、WebP，上限 2 MB；只儲存在此裝置。": "Shown above the beads, never as a background. Keeps its proportions. PNG, JPEG or WebP, up to 2 MB. Stored only on this device.",
+    "資料備份": "Backup",
+    "匯出備份": "Export backup",
+    "匯入備份": "Import backup",
+    "備份包含設定、照片、各經典記錄及迴向對象。匯入會取代現有資料。清除瀏覽器資料會刪除本機記錄，建議定期備份。": "Includes settings, photo, records and dedication recipient. Import replaces existing data. Clearing browser data deletes local records; back up regularly.",
+    "此頁不連接伺服器。系統語音可能需先下載；選用「裝置內建」聲音可離線誦讀。切換程式或鎖屏時，本頁不會主動停止語音；能否持續播放由系統決定，離線 HTML 無法保證背景播放。螢幕常亮僅在瀏覽器支援時啟用。": "No server connection. Download a device voice first for offline reading. This page does not stop speech when hidden, but background playback depends on the system and is not guaranteed. Screen wake lock is used where supported.",
+    "選一部經，安住當下": "Choose a scripture",
+    "選擇經典": "Choose a scripture",
+    "誦經": "Recitation",
+    "經文閱讀區": "Scripture reading area",
+    "遍 · 今日": "rounds today",
+    "一遍一珠，念念相續": "One bead for each completed round",
+    "靜心，準備誦持": "Ready to recite",
+    "開始誦讀": "Start",
+    "暫停": "Pause",
+    "繼續": "Resume",
+    "停止": "Stop",
+    "停止迴向": "Stop dedication",
+    "再誦一遍": "One more round",
+    "從目前句子開頭繼續誦讀": "Resume from the start of the current sentence",
+    "暫停後，繼續時會由目前句子開頭重讀": "Resume repeats the current sentence from its beginning",
+    "停止迴向，不會重新播放": "Stop the dedication without replaying it",
+    "停止誦經，誦讀迴向文一次": "Stop recitation and read the dedication once",
+    "鍵盤：空白鍵開始／暫停；閱讀區內 ↑ ↓ 瀏覽經文，誦讀時先暫停再移動。": "Keyboard: Space starts or pauses. In the reader, ↑ ↓ browse lines and pause active reading first.",
+    "正在偵測粵語語音。經文可隨時靜閱。": "Checking Cantonese voices. Scripture is always available for silent reading.",
+    "誦持記錄": "Practice records",
+    "上一個月": "Previous month",
+    "下一個月": "Next month",
+    "本機誦持月曆": "Local practice calendar",
+    "選擇日期查看遍數。歷史只記錄功能啟用後的功課。": "Select a date for its count. History includes only recorded practice.",
+    "經文與記錄留在此處，安心離線使用。": "Scripture and records stay on this device for offline use.",
+    "靜坐片刻": "Meditation",
+    "放下萬緣，照見此刻。": "Set things aside and rest in this moment.",
+    "時間到，輕聲提醒。": "A gentle prompt will mark the end.",
+    "提早結束": "End early",
+    "此瀏覽器不支援語音誦讀": "Speech is unavailable in this browser",
+    "請使用支援系統語音的 Safari 或 Chrome。仍可靜閱所有經文。": "Use Safari or Chrome with system speech support. All scripture remains available for silent reading.",
+    "此瀏覽器不支援語音誦讀；經文仍可離線靜閱。": "Speech is unavailable; scripture is still readable offline.",
+    "未偵測到粵語語音": "No Cantonese voice found",
+    "裝置內建": "On device",
+    "可能需連線": "May need internet",
+    "粵語誦持 · 裝置內建語音 · 一遍一念，從容讀起": "Cantonese recitation · On-device voice",
+    "目前聲音可能需要網絡；如需完全離線，請在設定選擇裝置內建語音。": "This voice may need internet. For offline use, select an on-device voice in Settings.",
+    "請先在裝置的語音／輔助使用設定下載香港粵語聲音，再按「重新偵測語音」；部分瀏覽器需重新開啟。": "Download a Hong Kong Cantonese voice in your device's speech or accessibility settings, then refresh voices. You may need to reopen the browser.",
+    "未找到粵語聲音。請到設定查看安裝指引；不會以普通話代讀。": "No Cantonese voice found. See Settings for installation help. Mandarin will not be used.",
+    "未找到粵語語音，請先在裝置下載香港粵語聲音。": "Download a Hong Kong Cantonese voice on this device first.",
+    "此聲音可能需要連線。請在設定選擇裝置內建的粵語聲音。": "This voice may need internet. Select an on-device Cantonese voice in Settings.",
+    "未找到粵語聲音，請先在裝置設定下載。": "No Cantonese voice found. Download one in device settings first.",
+    "此環境不支援螢幕常亮；可在支援的安全連線瀏覽器使用。": "Screen wake lock is unavailable here. Use a supported browser in a secure context.",
+    "螢幕常亮已關閉。": "Screen wake lock is off.",
+    "螢幕常亮已啟用。": "Screen wake lock is active.",
+    "正在申請螢幕常亮…": "Requesting screen wake lock…",
+    "開始誦讀或靜坐時申請螢幕常亮。": "Screen wake lock is requested during recitation or meditation.",
+    "系統已釋放常亮；支援時會重新申請。": "The system released wake lock. It will be requested again where supported.",
+    "未能啟用常亮；請檢查省電模式或權限，可按重試。": "Wake lock failed. Check power-saving mode or permissions, then retry.",
+    "隨心誦持，不限遍數": "No daily round limit",
+    "有誦持": "Practiced",
+    "已停止 · 可重新開始": "Stopped · Ready to start again",
+    "今日功課圓滿": "Daily target complete",
+    "今日功課圓滿 · 按停止誦讀迴向": "Target complete · Press Stop for dedication",
+    "一遍圓滿 · 按停止誦讀迴向": "Round complete · Press Stop for dedication",
+    "功課圓滿　隨喜讚歎 🙏": "Daily target complete 🙏",
+    "誦持一遍，已為你記錄 🙏": "One round completed and recorded 🙏",
+    "一遍圓滿 · 已停止循環": "Round complete · Repeat stopped",
+    "一遍圓滿 · 準備繼續": "Round complete · Preparing to repeat",
+    "已暫停 · 繼續時由本句開頭誦讀": "Paused · Resume from the start of this sentence",
+    "讀音試聽 · 不計遍數": "Voice preview · Not counted",
+    "試聽完畢 · 可開始誦持": "Preview finished · Ready to recite",
+    "試聽未能播放 · 請選擇另一粵語聲音": "Preview failed · Try another Cantonese voice",
+    "試聽已結束 · 可開始誦持": "Preview ended · Ready to recite",
+    "試聽未能播放": "Could not play the voice preview",
+    "請先停止目前誦讀，再試聽聲音。": "Stop recitation before previewing a voice.",
+    "誦讀開經偈": "Reading the opening verse",
+    "經文": "Scripture",
+    "語音未就緒 · 請查看設定": "Voice not ready · Check Settings",
+    "語音未能啟動 · 請重試": "Speech did not start · Please retry",
+    "系統語音沒有回應。請確認已下載粵語聲音，並按「開始誦讀」重試。": "System speech did not respond. Check the Cantonese voice download and press Start again.",
+    "誦讀中斷 · 此遍未計數": "Reading interrupted · Incomplete round not counted",
+    "語音需要網絡。請改選裝置內建粵語聲音。": "This voice needs internet. Choose an on-device Cantonese voice.",
+    "系統語音中斷，此遍未計數。請重新開始或選擇另一個粵語聲音。": "System speech was interrupted. This round was not counted. Restart or choose another Cantonese voice.",
+    "語音未能啟動": "Speech could not start",
+    "無法啟動系統語音，請重新開啟瀏覽器再試。": "System speech could not start. Reopen the browser and try again.",
+    "迴向已停止 · 可重新開始": "Dedication stopped · Ready to start again",
+    "已停止 · 迴向文字已顯示": "Stopped · Dedication text is displayed",
+    "正在迴向 · 只誦讀一次": "Reading dedication once",
+    "迴向語音未能啟動 · 可閱讀迴向文字": "Dedication speech did not start · Text remains available",
+    "迴向語音未能啟動，沒有重複播放。請確認裝置粵語聲音可用。": "Dedication speech failed and was not repeated. Check the device's Cantonese voice.",
+    "迴向圓滿 · 可重新開始": "Dedication complete · Ready to start again",
+    "迴向語音中斷 · 可閱讀迴向文字": "Dedication interrupted · Text remains available",
+    "迴向語音中斷，沒有重複播放。": "Dedication speech was interrupted and was not repeated.",
+    "迴向已中斷 · 不會重複播放": "Dedication interrupted · It will not replay",
+    "無法讀取檔案，請重新選擇。": "Could not read the file. Choose it again.",
+    "已取消讀取檔案。": "File reading was cancelled.",
+    "照片內容無法辨識。": "The photo could not be decoded.",
+    "照片已損壞或格式不受支援。": "The photo is damaged or its format is unsupported.",
+    "請選擇不超過 2 MB 的 PNG、JPEG 或 WebP 照片。": "Choose a PNG, JPEG or WebP photo up to 2 MB.",
+    "照片格式或大小不符。": "The photo format or size is invalid.",
+    "照片格式或大小不符，請使用本程式匯出的備份。": "Invalid photo format or size. Use a backup exported by this app.",
+    "儲存空間不足，未套用照片。請選擇較小檔案。": "Not enough storage. The photo was not applied. Choose a smaller file.",
+    "照片已加入，可調整大小；沒有上傳至伺服器。": "Photo added. You can resize it. Nothing was uploaded to a server.",
+    "照片已移除。": "Photo removed.",
+    "已建立備份，請在瀏覽器的下載項目或分享選單儲存。": "Backup created. Save it from the browser's downloads or share menu.",
+    "備份檔案過大，請選擇本程式匯出的 JSON 檔案（上限 4 MB）。": "Backup too large. Choose an exported JSON backup up to 4 MB.",
+    "靜坐期間不會匯入資料。請返回誦經後重新匯入。": "Import is unavailable during meditation. Return to recitation and try again.",
+    "匯入會取代此裝置的全部設定、累計遍數及今日功課，並停止目前誦讀。確定匯入？": "Import replaces this device's settings and records and stops current reading. Import this backup?",
+    "儲存空間不足或被封鎖，未匯入；原有資料保持不變。": "Storage is full or blocked. Import was not applied; existing data is unchanged.",
+    "備份已匯入 · 可開始誦持": "Backup imported · Ready to recite",
+    "備份已匯入。": "Backup imported.",
+    "不是有效的 JSON 備份，原有資料保持不變。": "Invalid JSON backup. Existing data is unchanged.",
+    "備份格式不符，請選擇由本程式匯出的備份。": "Invalid backup format. Choose a backup exported by this app.",
+    "備份內有無效的設定選項。": "The backup contains an invalid setting.",
+    "備份內的數值超出設定範圍。": "A backup value is outside the allowed range.",
+    "備份內有無效的開關設定。": "The backup contains an invalid switch value.",
+    "備份內的文字格式不符。": "The backup contains invalid text.",
+    "備份的誦持遍數不正確。": "Invalid round counts in the backup.",
+    "今日遍數不可大於累計遍數。": "Today's count cannot exceed the lifetime count.",
+    "迴向範本不正確。": "Invalid dedication template.",
+    "備份的日期不正確。": "Invalid backup date.",
+    "月曆記錄格式不正確。": "Invalid calendar record format.",
+    "月曆遍數不正確。": "Invalid calendar round counts.",
+    "本機儲存空間不足或被瀏覽器封鎖。本次記錄仍在畫面中，但關閉後可能遺失；請在離開前匯出備份，並檢查瀏覽器儲存權限。": "Local storage is full or blocked. Current records remain on screen but may be lost on closing. Export a backup and check browser storage permissions.",
+    "無法讀取本機記錄。原有資料未被覆寫；你可以匯入備份，或調整設定以建立新記錄。": "Local records could not be loaded and were not overwritten. Import a backup or change a setting to create new records.",
+    "靜坐圓滿": "Meditation complete",
+    "靜坐圓滿。未有可用的離線粵語聲音。": "Meditation complete. No offline Cantonese voice is available.",
+    "靜坐圓滿。語音提示未能播放，願身心安住。": "Meditation complete. The voice prompt could not play.",
+    "靜坐圓滿。願身心安住。": "Meditation complete. May you be at ease.",
+    "願這一刻的安定，伴你回到日常。": "May this stillness accompany you into your day.",
+    "返回誦經": "Return to recitation",
+    "靜坐中": "Meditating",
+    "時間到，輕聲提醒。請保持此頁開啟。": "A gentle prompt marks the end. Keep this page open.",
+    "未偵測到粵語聲音，時間到會顯示完成提示。": "No Cantonese voice found. Completion will be shown on screen.",
+    "靜坐圓滿 · 可開始誦持": "Meditation complete · Ready to recite",
+    "靜坐已結束 · 可開始誦持": "Meditation ended · Ready to recite",
+    "另一分頁已更新記錄。為免互相覆寫，請只在一個分頁誦持。": "Another tab updated the records. Use one tab for recitation to avoid overwriting them.",
+    "已同步另一分頁的記錄。": "Records synced from another tab."
+}
+    </script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             'use strict';
@@ -447,10 +632,10 @@
             const DEFAULTS = {
                 theme: 'warm', selected: 'heart', dedicationTarget: '一切眾生', target: 0,
                 loop: true, opening: true, delay: 3, rate: 1, voice: '', fontSize: 17,
-                photo: '', photoSize: 120, keepAwake: true, elderly: false, haptics: false
+                photo: '', photoSize: 120, keepAwake: true, elderly: false, haptics: false, pronunciationHints: true, uiLanguage: 'zh-Hant'
             };
             const SELECTS = {
-                theme: ['warm', 'ink', 'blue'], selected: IDS, target: [0, 3, 7, 21, 49, 108]
+                uiLanguage: ['zh-Hant', 'en'], theme: ['warm', 'ink', 'blue'], selected: IDS, target: [0, 3, 7, 21, 49, 108]
             };
             const RANGES = { delay: [0, 10], rate: [.6, 1.5], fontSize: [17, 36], photoSize: [60, 240] };
             const synth = window.speechSynthesis;
@@ -485,9 +670,75 @@
             let wakeRetry = null;
             let wakeRetryCount = 0;
             let oneMoreActive = false;
+            let openingForNextRound = false;
             let browsingLine = 0;
             let monthOffset = 0;
             const DEDICATION_STYLES = ['full', 'short', 'peace'];
+
+            const ENGLISH = JSON.parse($('ui-english').textContent);
+            const uiTextBindings = new WeakMap();
+            const uiAttributeBindings = new WeakMap();
+            function translate(text) {
+                if (state?.settings.uiLanguage !== 'en') return text;
+                if (Object.hasOwn(ENGLISH, text)) return ENGLISH[text];
+                let match;
+                if ((match = text.match(/^每日 (\d+) 遍$/))) return `${match[1]} rounds per day`;
+                if ((match = text.match(/^(\d+) 分鐘$/))) return `${match[1]} min`;
+                if ((match = text.match(/^([\d.]+) 秒$/))) return `${match[1]} sec`;
+                if ((match = text.match(/^([\d.]+) 倍$/))) return `${match[1]}×`;
+                if ((match = text.match(/^(\d+) 像素高$/))) return `${match[1]} px high`;
+                if ((match = text.match(/^(\d+) 像素$/))) return `${match[1]} px`;
+                if ((match = text.match(/^每日目標 (\d+) 遍$/))) return `Daily target: ${match[1]} rounds`;
+                if ((match = text.match(/^今日 (\d+) · 累計 (\d+)$/))) return `Today ${match[1]} · Total ${match[2]}`;
+                if ((match = text.match(/^正在誦讀(.+)$/))) return `Reading ${match[1]}`;
+                if ((match = text.match(/^一遍圓滿 · (\d+) 秒後繼續$/))) return `Round complete · Repeat in ${match[1]} sec`;
+                if ((match = text.match(/^找到 (\d+) 個粵語聲音。只使用粵語，不會切換普通話。$/))) return `${match[1]} Cantonese voices found. No Mandarin fallback.`;
+                if ((match = text.match(/^已找到 (\d+) 個粵語聲音。$/))) return `Found ${match[1]} Cantonese voices.`;
+                if ((match = text.match(/^第 (\d+) 顆(，已點亮)?$/))) return `Bead ${match[1]}${match[2] ? ', filled' : ''}`;
+                if ((match = text.match(/^十二顆念珠，已點亮 (\d+) 顆；此經今日 (\d+) 遍$/))) return `12 beads, ${match[1]} filled; ${match[2]} rounds today`;
+                if ((match = text.match(/^(\d+) 年 (\d+) 月$/))) return new Intl.DateTimeFormat('en', { year: 'numeric', month: 'long' }).format(new Date(Number(match[1]), Number(match[2]) - 1, 1));
+                if ((match = text.match(/^本月誦持 (\d+) 日；連續誦持 (\d+) 日。只統計本機已有記錄。$/))) return `Practiced ${match[1]} days this month; ${match[2]}-day streak. Local records only.`;
+                if ((match = text.match(/^(\d{4}-\d{2}-\d{2})，(\d+) 遍$/))) return `${match[1]}: ${match[2]} rounds`;
+                if ((match = text.match(/^(\d{4}-\d{2}-\d{2})：(\d+) 遍(。|（未有記錄）。)$/))) return `${match[1]}: ${match[2]} rounds${match[3].startsWith('（') ? ' (no record)' : ''}.`;
+                return text.replaceAll('裝置內建', 'On device').replaceAll('可能需連線', 'May need internet');
+            }
+            function applyInterfaceLanguage() {
+                const english = state?.settings.uiLanguage === 'en';
+                document.documentElement.lang = english ? 'en' : 'zh-Hant';
+                $('uiLanguage').value = english ? 'en' : 'zh-Hant';
+                const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+                let node;
+                while ((node = walker.nextNode())) {
+                    const parent = node.parentElement;
+                    if (!parent || parent.closest('script, style, #reader, #dedication, .masthead h1, .masthead .subtitle, #sutraSelect')) continue;
+                    const current = node.nodeValue;
+                    const binding = uiTextBindings.get(node);
+                    const original = binding && current === binding.rendered ? binding.original : current;
+                    const trimmed = original.trim();
+                    if (!trimmed) continue;
+                    const weekday = parent.parentElement?.id === 'monthGrid' && parent.tagName === 'SPAN';
+                    const translated = weekday ? ({ 日: 'Sun', 一: 'Mon', 二: 'Tue', 三: 'Wed', 四: 'Thu', 五: 'Fri', 六: 'Sat' }[trimmed] || trimmed) : translate(trimmed);
+                    const rendered = english ? original.replace(trimmed, translated) : original;
+                    uiTextBindings.set(node, { original, rendered });
+                    if (current !== rendered) node.nodeValue = rendered;
+                }
+                for (const element of document.querySelectorAll('[aria-label], [title], img[alt]')) {
+                    if (element.closest('#reader, #dedication')) continue;
+                    let bindings = uiAttributeBindings.get(element);
+                    if (!bindings) { bindings = {}; uiAttributeBindings.set(element, bindings); }
+                    for (const attribute of ['aria-label', 'title', 'alt']) {
+                        if (!element.hasAttribute(attribute)) continue;
+                        const current = element.getAttribute(attribute);
+                        const binding = bindings[attribute];
+                        const original = binding && current === binding.rendered ? binding.original : current;
+                        const rendered = english ? translate(original) : original;
+                        bindings[attribute] = { original, rendered };
+                        if (current !== rendered) element.setAttribute(attribute, rendered);
+                    }
+                }
+            }
+            const interfaceObserver = new MutationObserver(() => applyInterfaceLanguage());
+            interfaceObserver.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['aria-label', 'title', 'alt'] });
 
             function localDate() {
                 const date = new Date();
@@ -615,8 +866,8 @@
             }
             function syncSettings() {
                 const s = state.settings;
-                for (const key of ['dedicationTarget', 'target', 'delay', 'rate', 'fontSize', 'photoSize']) $(key).value = s[key];
-                for (const key of ['loop', 'opening', 'keepAwake', 'elderly', 'haptics']) $(key).checked = s[key];
+                for (const key of ['dedicationTarget', 'target', 'delay', 'rate', 'fontSize', 'photoSize', 'uiLanguage']) $(key).value = s[key];
+                for (const key of ['loop', 'opening', 'keepAwake', 'elderly', 'haptics', 'pronunciationHints']) $(key).checked = s[key];
                 $('sutraSelect').value = s.selected;
                 updateOutputs();
                 applyAppearance();
@@ -624,8 +875,6 @@
             function syncLoopControls() {
                 const continuous = state.settings.loop;
                 $('loop').checked = continuous;
-                $('loopQuick').checked = continuous;
-                $('loopModeHint').textContent = continuous ? '每遍後稍歇，再從頭誦持' : '讀完一遍後停止';
             }
             function updateOutputs() {
                 syncLoopControls();
@@ -864,7 +1113,7 @@
             }
             function updateControls() {
                 const busy = ['reading', 'waiting', 'paused'].includes(mode);
-                $('start').disabled = busy || mode === 'dedicating' || mode === 'meditating' || !voices.length;
+                $('start').disabled = busy || mode === 'dedicating' || mode === 'preview' || mode === 'meditating' || !voices.length;
                 $('pause').disabled = !busy;
                 $('pause').textContent = mode === 'paused' ? '繼續' : '暫停';
                 $('pause').title = mode === 'paused' ? '從目前句子開頭繼續誦讀' : '暫停後，繼續時會由目前句子開頭重讀';
@@ -873,6 +1122,7 @@
                 $('stop').title = mode === 'dedicating' ? '停止迴向，不會重新播放' : '停止誦經，誦讀迴向文一次';
                 $('moreRoundArea').hidden = !(mode === 'idle' && state.settings.target && state.daily.counts[state.settings.selected] >= state.settings.target);
                 $('oneMore').disabled = !voices.length;
+                $('previewPronunciation').disabled = mode !== 'idle' || !voices.length;
             }
             function voiceKey(voice) { return `${voice.voiceURI}|${voice.name}|${voice.lang}`; }
             function isCantonese(voice) {
@@ -969,6 +1219,7 @@
             function stopRecitation(message = '已停止 · 可重新開始', awaitingDedication = false) {
                 dedicationPending = awaitingDedication;
                 oneMoreActive = false;
+                openingForNextRound = false;
                 clearTimeout(roundTimer); roundTimer = null;
                 cancelSpeech();
                 mode = 'idle'; queue = []; lineIndex = 0; waitRemaining = 0;
@@ -984,10 +1235,34 @@
                 }
                 renderReader();
                 queue = [];
-                if (state.settings.opening) OPENING.forEach((text, index) => queue.push({ text, key: `opening-${index}` }));
+                if (openingForNextRound) OPENING.forEach((text, index) => queue.push({ text, key: `opening-${index}` }));
+                openingForNextRound = false;
                 textLines(selectedSutra().text).forEach((text, index) => queue.push({ text, key: `sutra-${index}` }));
                 lineIndex = 0; mode = 'reading'; updateControls(); requestWakeLock(); speakLine();
             }
+            function speechText(text) {
+                // Speech-only homophone hint; the displayed and backed-up scripture stays unchanged.
+                // 般若 bo1 je5; 涅槃 nip6 pun4 (盤 pun4); 薩婆訶 uses 訶 ho1 (苛 ho1).
+                // Scope rare-character hints to these phrases, rather than replacing every occurrence.
+                return state.settings.pronunciationHints
+                    ? text.replaceAll('般若', '波惹').replaceAll('涅槃', '涅盤').replaceAll('薩婆訶', '薩婆苛')
+                    : text;
+            }
+            $('previewPronunciation').addEventListener('click', () => {
+                if (mode !== 'idle') { toast('請先停止目前誦讀，再試聽聲音。'); return; }
+                const voice = checkVoice(); if (!voice) return;
+                cancelSpeech(); mode = 'preview'; updateControls();
+                const token = generation;
+                const utterance = new SpeechSynthesisUtterance(speechText('般若波羅蜜多。究竟涅槃。菩提薩婆訶。'));
+                activeUtterance = utterance;
+                utterance.voice = voice; utterance.lang = 'yue-HK'; utterance.rate = state.settings.rate;
+                const isCurrent = () => generation === token && mode === 'preview' && activeUtterance === utterance;
+                $('readingStatus').textContent = '讀音試聽 · 不計遍數';
+                utterance.onend = () => { if (isCurrent()) stopRecitation('試聽完畢 · 可開始誦持'); };
+                utterance.onerror = () => { if (isCurrent()) stopRecitation('試聽未能播放 · 請選擇另一粵語聲音'); };
+                speechWatchdog = setTimeout(() => { if (isCurrent()) stopRecitation('試聽已結束 · 可開始誦持'); }, 20000);
+                try { synth.speak(utterance); } catch (error) { stopRecitation('試聽未能播放'); }
+            });
             function speakLine() {
                 if (mode !== 'reading') return;
                 if (lineIndex >= queue.length) { completeRound(); return; }
@@ -995,7 +1270,7 @@
                 if (!voice) { stopRecitation('語音未就緒 · 請查看設定'); return; }
                 const token = generation;
                 const line = queue[lineIndex];
-                const utterance = new SpeechSynthesisUtterance(line.text);
+                const utterance = new SpeechSynthesisUtterance(speechText(line.text));
                 activeUtterance = utterance;
                 utterance.voice = voice; utterance.lang = 'yue-HK'; utterance.rate = state.settings.rate; utterance.pitch = 1; utterance.volume = 1;
                 let ended = false;
@@ -1057,11 +1332,12 @@
             $('start').addEventListener('click', () => {
                 if (mode !== 'idle' || !checkVoice()) return;
                 dedicationPending = false;
+                openingForNextRound = state.settings.opening;
                 cancelSpeech(); $('dedication').hidden = true; beginRound();
             });
             $('oneMore').addEventListener('click', () => {
                 if (mode !== 'idle' || !state.settings.target || state.daily.counts[state.settings.selected] < state.settings.target || !checkVoice()) return;
-                cancelSpeech(); dedicationPending = false; oneMoreActive = true;
+                cancelSpeech(); dedicationPending = false; oneMoreActive = true; openingForNextRound = false;
                 $('dedication').hidden = true; beginRound();
             });
             $('stop').addEventListener('click', stopAndDedicate);
@@ -1086,6 +1362,7 @@
                 state.settings[key] = value;
                 updateOutputs(); applyAppearance(); renderCounts(); updateControls();
                 if (key === 'keepAwake') { if (value) { wakeRetryCount = 0; requestWakeLock(); } else releaseWakeLock(); }
+                if (key === 'uiLanguage') { renderHistory(); applyInterfaceLanguage(); }
                 if (key === 'opening' && mode === 'idle') renderReader();
                 if (key === 'dedicationTarget' && mode !== 'dedicating' && !$('dedication').hidden) showDedication();
                 save();
@@ -1096,10 +1373,10 @@
                 if (!enabled && (mode === 'waiting' || (mode === 'paused' && pausedStage === 'waiting'))) stopRecitation('一遍圓滿 · 已停止循環');
             }
             $('loop').addEventListener('change', event => changeLoop(event.target.checked));
-            $('loopQuick').addEventListener('change', event => changeLoop(event.target.checked));
-            for (const key of ['opening', 'keepAwake', 'elderly', 'haptics']) $(key).addEventListener('change', event => applySetting(key, event.target.checked));
+            for (const key of ['opening', 'keepAwake', 'elderly', 'haptics', 'pronunciationHints']) $(key).addEventListener('change', event => applySetting(key, event.target.checked));
             for (const key of ['delay', 'rate', 'fontSize', 'photoSize']) $(key).addEventListener('input', event => applySetting(key, Number(event.target.value)));
             $('target').addEventListener('change', event => applySetting('target', Number(event.target.value)));
+            $('uiLanguage').addEventListener('change', event => applySetting('uiLanguage', event.target.value));
             $('dedicationTarget').addEventListener('input', event => applySetting('dedicationTarget', event.target.value.slice(0, 80)));
             $('dedicationStyle').addEventListener('change', event => {
                 state.dedicationStyles[state.settings.selected] = event.target.value;
@@ -1193,7 +1470,7 @@
                     const imported = validateState(JSON.parse(await readFile(file)));
                     await verifyPhoto(imported.settings.photo);
                     if (mode === 'meditating') { toast('靜坐期間不會匯入資料。請返回誦經後重新匯入。'); return; }
-                    if (!window.confirm('匯入會取代此裝置的全部設定、累計遍數及今日功課，並停止目前誦讀。確定匯入？')) return;
+                    if (!window.confirm(translate('匯入會取代此裝置的全部設定、累計遍數及今日功課，並停止目前誦讀。確定匯入？'))) return;
                     // Persist before replacing live state: a failed import never destroys current data.
                     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(imported)); }
                     catch (error) { throw new Error('儲存空間不足或被封鎖，未匯入；原有資料保持不變。'); }
@@ -1287,7 +1564,7 @@
 
             load();
             $('sutraSelect').replaceChildren(...SUTRAS.map(sutra => new Option(sutra.title, sutra.id)));
-            syncSettings(); renderReader(); renderCounts(); refreshVoices();
+            syncSettings(); renderReader(); renderCounts(); refreshVoices(); applyInterfaceLanguage();
             if (speechSupported) {
                 synth.addEventListener('voiceschanged', refreshVoices);
                 setTimeout(refreshVoices, 400); setTimeout(refreshVoices, 1600);
