@@ -120,7 +120,7 @@
         .controls { padding: 17px 20px 19px; border-top: 1px solid var(--line); display: grid; grid-template-columns: 1.7fr 1fr 1fr; gap: 9px; background: var(--card); }
         .controls button { padding-inline: 8px; font-size: 14px; }
         .primary { background: var(--gold); color: var(--button-ink); border-color: var(--gold); }
-        button.primary:hover:not(:disabled) { background: var(--gold-bright); color: var(--button-ink); }
+        button.primary:hover:not(:disabled) { background: var(--gold); color: var(--button-ink); box-shadow: inset 0 0 0 2px var(--button-ink); }
         .voice-notice { margin: 14px 8px 18px; color: var(--muted); font-size: 12px; text-align: center; }
         .notice { padding: 12px 16px; background: var(--solid); border: 1px solid var(--line); border-radius: 14px; color: var(--ink); font-size: 13px; margin: 0 0 16px; }
         .dedication { margin: 18px 0; padding: 27px 20px; text-align: center; animation: dedication-in .55s ease both; }
@@ -180,16 +180,18 @@
         .theme-option[data-theme="blue"]::before { background: #d7eaf2; border-color: #6f9caf; }
         .theme-option[aria-pressed="true"] { border-color: var(--gold); background: var(--wash); box-shadow: inset 0 0 0 1px var(--gold); }
         .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 15px; }
-        .toggle-row label { flex: 1; cursor: pointer; }
-        .toggle { appearance: none; -webkit-appearance: none; width: 48px; height: 28px; min-width: 48px; background: var(--line); border: 1px solid var(--muted); border-radius: 20px; cursor: pointer; position: relative; margin: 8px 0 8px 8px; transition: background-color var(--ease); }
-        .toggle::after { content: ""; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--solid); transition: transform var(--ease); }
-        .toggle:checked { background: var(--gold); border-color: var(--gold); }
+        .toggle-row label { flex: 1; cursor: pointer; min-height: 44px; display: flex; flex-direction: column; justify-content: center; }
+        .toggle { appearance: none; -webkit-appearance: none; width: 48px; height: 44px; min-width: 48px; flex: 0 0 48px; background: transparent; border: 0; border-radius: 12px; cursor: pointer; position: relative; margin: 0 0 0 8px; }
+        .toggle::before { content: ""; position: absolute; inset: 8px 0; border: 1px solid var(--muted); border-radius: 20px; background: var(--line); transition: background-color var(--ease), border-color var(--ease); }
+        .toggle::after { content: ""; position: absolute; left: 4px; top: 12px; width: 20px; height: 20px; border-radius: 50%; background: var(--solid); transition: transform var(--ease); }
+        .toggle:checked::before { background: var(--gold); border-color: var(--gold); }
         .toggle:checked::after { transform: translateX(20px); }
         .button-row { display: flex; gap: 8px; flex-wrap: wrap; }
         .button-row button { flex: 1; }
         .timer-presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
         .timer-presets button { font-size: 13px; padding: 8px 3px; }
-        .timer-panel { position: fixed; z-index: 10; inset: 0; background: var(--paper); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px; text-align: center; }
+        .timer-panel { position: fixed; z-index: 10; inset: 0; background: var(--paper); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); text-align: center; overflow-y: auto; }
+        .timer-panel > * { flex-shrink: 0; }
         .timer-panel .emblem { width: 100px; height: 130px; }
         .timer-panel h2 { font: 400 26px/1.5 var(--serif); letter-spacing: .15em; margin: 24px 0 6px; }
         #countdown { font: 400 clamp(64px, 17vw, 96px)/1.6 var(--serif); color: var(--gold); font-variant-numeric: tabular-nums; }
@@ -274,6 +276,29 @@
         :root:lang(en) #roundCount { font-size: 32px; }
         :root:lang(en) .month-day small { font-size: 8px; }
         :root:lang(en) .daily-list { font-size: 11px; }
+        :root[data-elder="true"] .opening .sutra-line { font-size: var(--sutra-size); }
+        :root[data-elder="true"] .controls button { font-size: 17px; }
+        :root[data-elder="true"] .count-label { font-size: 13px; line-height: 1.4; }
+        :root[data-elder="true"] .selector-label, :root[data-elder="true"] .target-line { font-size: 14px; }
+        @media (max-height: 620px) {
+            .timer-panel .emblem { width: 54px; height: 64px; margin-bottom: 0; }
+            .timer-panel h2 { margin: 8px 0 0; font-size: 23px; }
+            .timer-panel p { margin: 6px 0; font-size: 13px; }
+            #countdown { font-size: 64px; line-height: 1.25; }
+            #exitTimer { margin-top: 12px; }
+        }
+        @media (max-height: 420px) {
+            .timer-panel { padding-block: 12px; }
+            .timer-panel .emblem { display: none; }
+            .timer-panel h2 { margin-top: 0; }
+            #countdown { font-size: 60px; }
+        }
+        @media (forced-colors: active) {
+            .toggle::before { background: Canvas; border-color: ButtonText; }
+            .toggle::after { background: ButtonText; }
+            .toggle:checked::before { background: Highlight; border-color: Highlight; }
+            .toggle:checked::after { background: HighlightText; }
+        }
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
         }
@@ -727,7 +752,7 @@
                     if (current !== rendered) node.nodeValue = rendered;
                 }
                 for (const element of document.querySelectorAll('[aria-label], [title], img[alt]')) {
-                    if (element.closest('#reader, #dedication')) continue;
+                    if (element.closest('.sutra-line, #dedication p')) continue;
                     let bindings = uiAttributeBindings.get(element);
                     if (!bindings) { bindings = {}; uiAttributeBindings.set(element, bindings); }
                     for (const attribute of ['aria-label', 'title', 'alt']) {
@@ -898,7 +923,10 @@
                 panel.classList.toggle('open', open);
                 $('settingsToggle').setAttribute('aria-expanded', String(open));
                 panel.style.maxHeight = open ? `${panel.scrollHeight}px` : '0px';
-                if (!open && panel.contains(document.activeElement)) $('settingsToggle').focus();
+                if (open) setTimeout(() => {
+                    if (settingsOpen && document.activeElement === $('settingsToggle')) $('closeSettings').focus({ preventScroll: true });
+                }, reducedMotion.matches ? 0 : 320);
+                if (!open && panel.contains(document.activeElement)) $('settingsToggle').focus({ preventScroll: true });
             }
             $('settingsToggle').addEventListener('click', () => setSettingsOpen(!settingsOpen));
             $('closeSettings').addEventListener('click', () => setSettingsOpen(false));
