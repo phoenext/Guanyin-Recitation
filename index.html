@@ -328,7 +328,7 @@
                 <div class="setting"><label class="setting-title" for="delay">讀完間隔<output id="delayValue" for="delay"></output></label><input id="delay" type="range" min="0" max="10" step="1"></div>
                 <div class="setting"><label class="setting-title" for="rate">語速<output id="rateValue" for="rate"></output></label><input id="rate" type="range" min="0.6" max="1.5" step="0.1"></div>
                 <div class="setting"><label class="setting-title" for="voice">語音</label><select id="voice" aria-describedby="voiceHint"></select><p class="hint" id="voiceHint">正在尋找裝置的粵語語音…</p><button id="refreshVoices" type="button" style="margin-top:8px">重新偵測語音</button></div>
-                <div class="setting"><div class="toggle-row"><label for="pronunciationHints">佛教詞語讀音提示</label><input id="pronunciationHints" class="toggle" type="checkbox" role="switch"></div><p class="hint">粵音提示：「般若」bo1 je5、「涅槃」nip6 pun4、「薩婆訶」的「訶」ho1。只在語音使用「波惹」「涅盤」「薩婆苛」，經文原字不變；不代表所有咒音已校正。</p><button id="previewPronunciation" type="button">試聽「般若、涅槃、薩婆訶」</button><p class="hint">請用裝置試聽，再選擇較合適的粵語聲音。系統聲音及咒語讀音仍可能不準；不會播放普通話。</p></div>
+                <div class="setting"><div class="toggle-row"><label for="pronunciationHints">佛教詞語讀音提示</label><input id="pronunciationHints" class="toggle" type="checkbox" role="switch"></div><p class="hint">詞組提示：般若 bo1 je5、涅槃 nip6 pun4、摩訶 mo1 ho1、薩埵 saat3 do2，並處理薩婆訶及娑婆訶的「訶」ho1。只調整送入語音的同音字，經文不變。九部經咒未逐字聽音驗證，咒語、梵名及古字仍需人工核對。</p><button id="previewPronunciation" type="button">試聽常見佛教詞語</button><p class="hint">請用裝置試聽，再選擇較合適的粵語聲音。系統聲音及咒語讀音仍可能不準；不會播放普通話。</p></div>
                 <div class="setting"><label class="setting-title" for="fontSize">字體大小<output id="fontSizeValue" for="fontSize"></output></label><input id="fontSize" type="range" min="17" max="36" step="1"></div>
                 <div class="setting">
                     <div class="setting-title">誦經照片</div>
@@ -469,8 +469,8 @@
     "正在尋找裝置的粵語語音…": "Finding Cantonese voices on this device…",
     "重新偵測語音": "Refresh voices",
     "佛教詞語讀音提示": "Buddhist pronunciation hints",
-    "粵音提示：「般若」bo1 je5、「涅槃」nip6 pun4、「薩婆訶」的「訶」ho1。只在語音使用「波惹」「涅盤」「薩婆苛」，經文原字不變；不代表所有咒音已校正。": "Cantonese hints: 般若 bo1 je5, 涅槃 nip6 pun4, and 訶 ho1 in 薩婆訶. Speech uses 波惹, 涅盤 and 薩婆苛; scripture is unchanged. Other mantra sounds are not validated.",
-    "試聽「般若、涅槃、薩婆訶」": "Preview 般若, 涅槃 and 薩婆訶",
+    "詞組提示：般若 bo1 je5、涅槃 nip6 pun4、摩訶 mo1 ho1、薩埵 saat3 do2，並處理薩婆訶及娑婆訶的「訶」ho1。只調整送入語音的同音字，經文不變。九部經咒未逐字聽音驗證，咒語、梵名及古字仍需人工核對。": "Phrase hints: 般若 bo1 je5, 涅槃 nip6 pun4, 摩訶 mo1 ho1, 薩埵 saat3 do2, and 訶 ho1 in both 薩婆訶 and 娑婆訶. Only speech input changes; scripture is unchanged. All nine texts still need audible verification, especially mantras, Sanskrit names and rare characters.",
+    "試聽常見佛教詞語": "Preview Buddhist terms",
     "請用裝置試聽，再選擇較合適的粵語聲音。系統聲音及咒語讀音仍可能不準；不會播放普通話。": "Preview on your device to choose a suitable Cantonese voice. System voices and mantra pronunciation may still be inaccurate. No Mandarin fallback.",
     "字體大小": "Scripture text size",
     "誦經照片": "Practice photo",
@@ -652,6 +652,7 @@
             let generation = 0;
             let activeUtterance = null; // Retain a strong reference for Safari.
             let speechWatchdog = null;
+            let speechStartup = null;
             let roundTimer = null;
             let waitDeadline = 0;
             let waitRemaining = 0;
@@ -1103,12 +1104,11 @@
                 const isCurrent = () => token === generation && mode === 'dedicating' && activeUtterance === utterance;
                 $('readingStatus').textContent = '正在迴向 · 只誦讀一次';
                 updateControls(); requestWakeLock();
-                speechWatchdog = setTimeout(() => {
-                    if (!isCurrent() || document.visibilityState !== 'visible') return;
+                armStartupWatchdog(isCurrent, () => {
                     stopRecitation('迴向語音未能啟動 · 可閱讀迴向文字');
                     toast('迴向語音未能啟動，沒有重複播放。請確認裝置粵語聲音可用。');
-                }, 20000);
-                utterance.onstart = () => { if (isCurrent()) { clearTimeout(speechWatchdog); speechWatchdog = null; } };
+                });
+                utterance.onstart = () => { if (isCurrent()) clearStartupWatchdog(); };
                 utterance.onend = () => { if (isCurrent()) stopRecitation('迴向圓滿 · 可重新開始'); };
                 utterance.onerror = () => {
                     if (!isCurrent()) return;
@@ -1230,9 +1230,31 @@
             $('retryWake').addEventListener('click', () => { wakeRetryCount = 0; clearTimeout(wakeRetry); wakeRetry = null; requestWakeLock(); });
             window.addEventListener('focus', () => { wakeRetryCount = 0; requestWakeLock(); });
             window.addEventListener('pageshow', () => { wakeRetryCount = 0; requestWakeLock(); });
+            function clearStartupWatchdog() {
+                clearTimeout(speechWatchdog); speechWatchdog = null; speechStartup = null;
+            }
+            function armStartupWatchdog(isCurrent, onTimeout) {
+                clearStartupWatchdog();
+                const pending = { isCurrent, onTimeout };
+                speechStartup = pending;
+                const check = () => {
+                    speechWatchdog = null;
+                    if (speechStartup !== pending || !pending.isCurrent()) return;
+                    // Keep the recovery callback while hidden, then grant a fresh deadline on return.
+                    if (document.visibilityState !== 'visible') return;
+                    speechStartup = null; pending.onTimeout();
+                };
+                pending.check = check;
+                speechWatchdog = setTimeout(check, 20000);
+            }
+            function resumeStartupWatchdog() {
+                if (!speechStartup || !speechStartup.isCurrent()) return;
+                clearTimeout(speechWatchdog);
+                speechWatchdog = setTimeout(speechStartup.check, 20000);
+            }
             function cancelSpeech() {
                 ++generation;
-                clearTimeout(speechWatchdog); speechWatchdog = null;
+                clearStartupWatchdog();
                 if (speechSupported) synth.cancel();
                 activeUtterance = null;
             }
@@ -1262,18 +1284,22 @@
             }
             function speechText(text) {
                 // Speech-only homophone hint; the displayed and backed-up scripture stays unchanged.
-                // 般若 bo1 je5; 涅槃 nip6 pun4 (盤 pun4); 薩婆訶 uses 訶 ho1 (苛 ho1).
-                // Scope rare-character hints to these phrases, rather than replacing every occurrence.
-                return state.settings.pronunciationHints
-                    ? text.replaceAll('般若', '波惹').replaceAll('涅槃', '涅盤').replaceAll('薩婆訶', '薩婆苛')
-                    : text;
+                // Verified dictionary readings, not a claim of Sanskrit or liturgical pronunciation.
+                // 般若 bo1 je5; 涅槃 nip6 pun4; 訶 ho1; 薩埵 saat3 do2.
+                // Keep these scoped to whole phrases: never replace all 若, 槃, 訶 or 埵 characters.
+                if (!state.settings.pronunciationHints) return text;
+                const hints = [
+                    ['般若', '波惹'], ['涅槃', '涅盤'], ['薩婆訶', '薩婆苛'],
+                    ['娑婆訶', '娑婆苛'], ['摩訶', '摩苛'], ['薩埵', '薩朵']
+                ];
+                return hints.reduce((spoken, [original, hint]) => spoken.replaceAll(original, hint), text);
             }
             $('previewPronunciation').addEventListener('click', () => {
                 if (mode !== 'idle') { toast('請先停止目前誦讀，再試聽聲音。'); return; }
                 const voice = checkVoice(); if (!voice) return;
                 cancelSpeech(); mode = 'preview'; updateControls();
                 const token = generation;
-                const utterance = new SpeechSynthesisUtterance(speechText('般若波羅蜜多。究竟涅槃。菩提薩婆訶。'));
+                const utterance = new SpeechSynthesisUtterance(speechText('般若波羅蜜多。究竟涅槃。菩提薩婆訶。摩訶薩埵。娑婆訶。'));
                 activeUtterance = utterance;
                 utterance.voice = voice; utterance.lang = 'yue-HK'; utterance.rate = state.settings.rate;
                 const isCurrent = () => generation === token && mode === 'preview' && activeUtterance === utterance;
@@ -1297,18 +1323,18 @@
                 const isCurrent = () => token === generation && mode === 'reading' && activeUtterance === utterance && !ended;
                 $('readingStatus').textContent = line.key.startsWith('opening') ? '誦讀開經偈' : `正在誦讀${selectedSutra().title}`;
                 $('lineProgress').textContent = line.key.startsWith('opening') ? '開經偈' : '經文';
-                clearTimeout(speechWatchdog);
-                speechWatchdog = setTimeout(() => {
-                    if (isCurrent() && document.visibilityState === 'visible') { stopRecitation('語音未能啟動 · 請重試'); toast('系統語音沒有回應。請確認已下載粵語聲音，並按「開始誦讀」重試。'); }
-                }, 20000);
+                armStartupWatchdog(isCurrent, () => {
+                    stopRecitation('語音未能啟動 · 請重試');
+                    toast('系統語音沒有回應。請確認已下載粵語聲音，並按「開始誦讀」重試。');
+                });
                 utterance.onstart = () => {
                     if (!isCurrent()) return;
-                    clearTimeout(speechWatchdog); speechWatchdog = null;
+                    clearStartupWatchdog();
                     highlight(line.key);
                 };
                 utterance.onend = () => {
                     if (!isCurrent()) return;
-                    ended = true; clearTimeout(speechWatchdog); activeUtterance = null;
+                    ended = true; clearStartupWatchdog(); activeUtterance = null;
                     lineIndex += 1; speakLine();
                 };
                 utterance.onerror = event => {
@@ -1587,6 +1613,7 @@
                     return;
                 }
                 ensureDate();
+                resumeStartupWatchdog();
                 if (mode === 'meditating') timerTick();
                 if (speechSupported && ['reading', 'dedicating'].includes(mode) && synth.paused) synth.resume();
                 if (mode === 'waiting' && Date.now() >= waitDeadline) {
@@ -1597,7 +1624,13 @@
                 requestWakeLock();
             });
             window.addEventListener('pagehide', () => {
-                if (mode === 'dedicating') stopRecitation('迴向已中斷 · 不會重複播放');
+                if (mode === 'reading' || mode === 'waiting') {
+                    pausedStage = mode;
+                    if (mode === 'waiting') { waitRemaining = Math.max(0, waitDeadline - Date.now()); clearTimeout(roundTimer); }
+                    mode = 'paused'; cancelSpeech(); releaseWakeLock(); updateControls();
+                    $('readingStatus').textContent = '已暫停 · 繼續時由本句開頭誦讀';
+                } else if (mode === 'dedicating') stopRecitation('迴向已中斷 · 不會重複播放');
+                else if (mode === 'preview') stopRecitation('試聽已結束 · 可開始誦持');
                 else { cancelSpeech(); releaseWakeLock(); }
             });
             window.addEventListener('online', refreshVoices);
