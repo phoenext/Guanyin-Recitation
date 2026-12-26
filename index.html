@@ -82,8 +82,6 @@
         input[type="file"]::file-selector-button { min-height: 44px; padding: 8px 12px; margin-right: 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--solid); color: var(--ink); cursor: pointer; }
         [hidden] { display: none !important; }
         .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-        #background { position: fixed; inset: -16px; z-index: -3; background-position: center; background-size: cover; background-repeat: no-repeat; pointer-events: none; }
-        #shade { position: fixed; inset: 0; z-index: -2; background: #11150f; opacity: .12; pointer-events: none; }
         .page { width: min(100% - 32px, 720px); margin: 0 auto; padding: max(30px, env(safe-area-inset-top)) 0 24px; }
         .masthead { position: relative; text-align: center; padding: 0 52px 26px; }
         .emblem { width: 84px; height: 102px; color: var(--gold); margin: 0 auto 8px; display: block; }
@@ -132,7 +130,21 @@
         .dedication { margin: 18px 0; padding: 27px 20px; text-align: center; animation: dedication-in .55s ease both; }
         .dedication h2 { font: 400 18px/1.5 var(--serif); letter-spacing: .2em; margin: 0 0 15px; color: var(--gold); }
         .dedication p { font: 400 17px/2 var(--serif); margin: 0; overflow-wrap: anywhere; }
-        .daily { padding: 20px 24px; }
+        .daily { padding: 0 20px; }
+        .daily > summary { min-height: 52px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-family: var(--serif); list-style: none; }
+        .daily > summary::-webkit-details-marker { display: none; }
+        .daily > summary::after { content: '＋'; color: var(--muted); }
+        .daily[open] > summary::after { content: '－'; }
+        .daily > summary span { margin-left: auto; margin-right: 12px; font: 11px/1.6 -apple-system, sans-serif; color: var(--muted); }
+        .daily-list { padding-bottom: 18px; }
+        .daily-list > span { width: 100%; display: flex; justify-content: space-between; gap: 12px; }
+        .reader-photo { margin: 0 auto 18px; text-align: center; }
+        .reader-photo img { display: block; height: var(--photo-size, 120px); max-width: 100%; width: auto; object-fit: contain; margin: 0 auto; border-radius: 14px; }
+        .photo-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .photo-actions button { flex: 1; }
+        .count-label { white-space: nowrap; }
+        #roundCount { overflow-wrap: anywhere; }
+        @media (max-height: 480px) { .reader-photo img { height: min(var(--photo-size, 120px), 100px); } }
         .section-title { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
         .section-title h2 { font: 400 17px/1.5 var(--serif); margin: 0; }
         .section-title span { color: var(--muted); font-size: 11px; }
@@ -174,13 +186,8 @@
         #exitTimer { margin-top: 30px; min-width: 160px; }
         #toast { position: fixed; bottom: max(25px, env(safe-area-inset-bottom)); left: 50%; transform: translate(-50%, 15px); max-width: calc(100% - 36px); width: max-content; background: var(--ink); color: var(--paper); padding: 13px 21px; border-radius: 14px; font-size: 14px; box-shadow: var(--shadow); opacity: 0; pointer-events: none; transition: opacity var(--ease), transform var(--ease); z-index: 20; text-align: center; }
         #toast.visible { opacity: 1; transform: translate(-50%, 0); }
-        .smoke { position: fixed; bottom: -100px; height: 300px; width: 90px; left: 50%; pointer-events: none; z-index: -1; opacity: .17; filter: blur(9px); }
-        .smoke span { position: absolute; bottom: 0; left: 25px; width: 25px; height: 190px; border-radius: 50%; background: linear-gradient(0deg, transparent, #fff8df, transparent); animation: incense 10s linear infinite; }
-        .smoke span:nth-child(2) { animation-delay: -3.3s; left: 0; }
-        .smoke span:nth-child(3) { animation-delay: -6.6s; left: 50px; }
         @keyframes bead-pulse { 40% { transform: scale(1.3); box-shadow: 0 0 18px var(--gold-bright); } }
         @keyframes dedication-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
-        @keyframes incense { from { transform: translate(0, 60px) scaleX(.5); opacity: 0; } 25% { opacity: .7; } to { transform: translate(-30px, -330px) scaleX(1.8); opacity: 0; } }
         @media (max-width: 420px) {
             .page { width: calc(100% - 24px); padding-top: 24px; }
             .practice-top { padding: 20px; }
@@ -253,10 +260,9 @@
         }
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
-            .smoke { display: none; }
         }
         @media print {
-            #background, #shade, .smoke, .settings-shell, .settings-toggle, .controls, .voice-notice, .timer-panel, #toast { display: none !important; }
+            .settings-shell, .settings-toggle, .controls, .voice-notice, .timer-panel, #toast { display: none !important; }
             body { background: white; color: black; }
             .practice { height: auto; min-height: 0; display: block; overflow: visible; }
             .reader { height: auto; overflow: visible; }
@@ -265,9 +271,6 @@
     </style>
 </head>
 <body>
-    <div id="background" aria-hidden="true"></div>
-    <div id="shade" aria-hidden="true"></div>
-    <div id="smoke" class="smoke" aria-hidden="true" hidden><span></span><span></span><span></span></div>
     <main class="page" id="mainContent">
         <header class="masthead">
             <svg class="emblem" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -305,25 +308,26 @@
                 <div class="setting"><label class="setting-title" for="rate">語速<output id="rateValue" for="rate"></output></label><input id="rate" type="range" min="0.6" max="1.5" step="0.1"></div>
                 <div class="setting"><label class="setting-title" for="voice">語音</label><select id="voice" aria-describedby="voiceHint"></select><p class="hint" id="voiceHint">正在尋找裝置的粵語語音…</p><button id="refreshVoices" type="button" style="margin-top:8px">重新偵測語音</button></div>
                 <div class="setting"><label class="setting-title" for="fontSize">字體大小<output id="fontSizeValue" for="fontSize"></output></label><input id="fontSize" type="range" min="17" max="36" step="1"></div>
-                <div class="setting"><label class="setting-title" for="builtin">內建背景</label><select id="builtin"><option value="guanyin">觀音聖像</option><option value="lotus">蓮華法座</option><option value="water">淨水禪心</option><option value="temple">雲山古寺</option></select><p class="hint">四幅原創向量畫已內嵌，毋須下載。</p></div>
-                <div class="setting"><div class="toggle-row"><label for="incense">香菸動畫<span class="hint" style="display:block">三縷淡煙；減少動態效果模式下自動隱藏。</span></label><input class="toggle" id="incense" type="checkbox" role="switch"></div></div>
-                <div class="setting"><label class="setting-title" for="dim">背景明暗<output id="dimValue" for="dim"></output></label><input id="dim" type="range" min="0" max="90" step="1"><p class="hint">數值越高，背景遮罩越暗；閱讀卡片不受影響。</p></div>
-                <div class="setting"><label class="setting-title" for="blur">背景模糊<output id="blurValue" for="blur"></output></label><input id="blur" type="range" min="0" max="12" step="1"></div>
-                <div class="setting"><label class="setting-title" for="position">背景位置</label><select id="position"><option value="center">置中</option><option value="top">置頂</option><option value="bottom">置底</option></select></div>
-                <div class="setting"><label class="setting-title" for="scale">背景縮放</label><select id="scale"><option value="cover">填滿畫面</option><option value="contain">完整顯示</option></select></div>
-                <div class="setting"><div class="setting-title">自訂背景</div><button id="imageUploadButton" type="button">選擇背景圖片</button><input id="imageUpload" type="file" accept="image/png,image/jpeg,image/webp,image/gif" aria-label="選擇背景圖片" hidden><p id="imageHint" class="hint">支援 PNG、JPEG、WebP、GIF，最大 2 MB。圖片只儲存在此瀏覽器，不會上傳。</p><button id="resetBackground" type="button" style="margin-top:8px">重設為內建背景</button></div>
-                <div class="setting"><div class="setting-title">資料備份</div><div class="button-row"><button id="exportData" type="button">匯出備份</button><button id="importButton" type="button">匯入備份</button></div><input id="importData" type="file" accept="application/json,.json" hidden><p class="hint">備份包含設定、各經典累計及今日遍數、迴向對象與自訂圖片。匯入會取代現有資料。清除瀏覽器資料會刪除本機記錄，建議定期備份。</p></div>
-                <p class="hint">此頁不連接伺服器。系統語音可能需先下載；選用「裝置內建」聲音可離線誦讀。保持畫面開啟可減少手機中斷，螢幕常亮僅在瀏覽器支援時啟用。</p>
+                <div class="setting">
+                    <div class="setting-title">誦經照片</div>
+                    <div class="photo-actions"><button id="uploadPhoto" type="button">上傳照片</button><button id="removePhoto" type="button" disabled>移除照片</button></div>
+                    <input id="photoUpload" type="file" accept="image/png,image/jpeg,image/webp" aria-label="選擇誦經照片" hidden>
+                    <label class="setting-title" for="photoSize" style="margin-top:12px">照片大小<output id="photoSizeValue" for="photoSize"></output></label>
+                    <input id="photoSize" type="range" min="60" max="240" step="10">
+                    <p class="hint">照片置於經文上方，不是背景。保留原比例，支援 PNG、JPEG、WebP，上限 2 MB；只儲存在此裝置。</p>
+                </div>
+                <div class="setting"><div class="setting-title">資料備份</div><div class="button-row"><button id="exportData" type="button">匯出備份</button><button id="importButton" type="button">匯入備份</button></div><input id="importData" type="file" accept="application/json,.json" hidden><p class="hint">備份包含設定、照片、各經典記錄及迴向對象。匯入會取代現有資料。清除瀏覽器資料會刪除本機記錄，建議定期備份。</p></div>
+                <p class="hint">此頁不連接伺服器。系統語音可能需先下載；選用「裝置內建」聲音可離線誦讀。切換程式或鎖屏時，本頁不會主動停止語音；能否持續播放由系統決定，離線 HTML 無法保證背景播放。螢幕常亮僅在瀏覽器支援時啟用。</p>
             </div>
         </section>
         <section class="practice card" aria-label="誦經">
             <div class="practice-top">
                 <label for="sutraSelect" class="selector-label">選一部經，安住當下</label>
                 <select id="sutraSelect" aria-label="選擇經典"></select>
-                <div class="counts"><span id="roundCount">0</span><span class="count-label">遍誦持</span></div>
+                <div class="counts"><span id="roundCount">0</span><span class="count-label">遍 · 今日</span></div>
                 <p id="targetSummary" class="target-line"></p>
                 <div id="mala" class="mala" role="img" aria-label="十二顆念珠，尚未完成誦持"></div>
-                <p id="malaCaption" class="mala-caption">一遍一珠，念念相續</p>
+                <p id="malaCaption" class="mala-caption sr-only">一遍一珠，念念相續</p>
             </div>
             <div class="reading-mode">
                 <label for="loopQuick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M19 8a7 7 0 0 0-12-3L4 8m0-5v5h5M5 16a7 7 0 0 0 12 3l3-3m0 5v-5h-5"/></svg><span id="loopModeLabel">連續誦讀<small id="loopModeHint">每遍後稍歇，再從頭誦持</small></span></label>
@@ -335,7 +339,7 @@
         </section>
         <p id="voiceNotice" class="voice-notice" role="status">正在偵測粵語語音。經文可隨時靜閱。</p>
         <section id="dedication" class="dedication card" aria-labelledby="dedicationHeading" hidden><h2 id="dedicationHeading">誦持功德 · 至心迴向</h2><p id="dedicationFirst"></p><p>上報四重恩，下濟三途苦。</p><p>若有見聞者，悉發菩提心。</p><p>盡此一報身，同生極樂國。</p></section>
-        <section class="daily card" aria-labelledby="dailyHeading"><div class="section-title"><h2 id="dailyHeading">今日功課</h2><span id="todayDate"></span></div><div id="dailyList" class="daily-list"></div></section>
+        <details id="practiceRecords" class="daily card"><summary id="dailyHeading">誦持記錄<span id="todayDate"></span></summary><div id="dailyList" class="daily-list"></div></details>
         <p class="privacy">經文與記錄留在此處，安心離線使用。</p>
         <footer>Powered by Phoenext Media</footer>
     </main>
@@ -399,20 +403,18 @@
             const IDS = SUTRAS.map(sutra => sutra.id);
             const STORAGE_KEY = 'guanyin-recitation-v1';
             const APP_ID = 'guanyin-recitation';
-            const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
             const MAX_BACKUP_BYTES = 4 * 1024 * 1024;
+            const MAX_PHOTO_BYTES = 2 * 1024 * 1024;
             const OPENING = ['無上甚深微妙法，', '百千萬劫難遭遇。', '我今見聞得受持，', '願解如來真實義。'];
             const DEFAULTS = {
                 theme: 'warm', selected: 'heart', dedicationTarget: '一切眾生', target: 0,
                 loop: true, opening: true, delay: 3, rate: 1, voice: '', fontSize: 17,
-                builtin: 'guanyin', incense: false, dim: 12, blur: 0,
-                position: 'center', scale: 'cover', customImage: ''
+                photo: '', photoSize: 120
             };
             const SELECTS = {
-                theme: ['warm', 'ink', 'blue'], selected: IDS, target: [0, 3, 7, 21, 49, 108],
-                builtin: ['guanyin', 'lotus', 'water', 'temple'], position: ['center', 'top', 'bottom'], scale: ['cover', 'contain']
+                theme: ['warm', 'ink', 'blue'], selected: IDS, target: [0, 3, 7, 21, 49, 108]
             };
-            const RANGES = { delay: [0, 10], rate: [.6, 1.5], fontSize: [17, 36], dim: [0, 90], blur: [0, 12] };
+            const RANGES = { delay: [0, 10], rate: [.6, 1.5], fontSize: [17, 36], photoSize: [60, 240] };
             const synth = window.speechSynthesis;
             const speechSupported = Boolean(synth && window.SpeechSynthesisUtterance);
             const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -438,9 +440,9 @@
             let wakeLock = null;
             let wakeGeneration = 0;
             let settingsOpen = false;
-            let imageOperation = 0;
             let storageHealthy = true;
             let dateTimer = null;
+            let photoOperation = 0;
 
             function localDate() {
                 const date = new Date();
@@ -449,8 +451,8 @@
 
             function zeroCounts() { return Object.fromEntries(IDS.map(id => [id, 0])); }
             function freshState() { return { app: APP_ID, version: 3, settings: { ...DEFAULTS }, counters: zeroCounts(), daily: { date: localDate(), counts: zeroCounts() } }; }
-            function validImage(value) {
-                return typeof value === 'string' && (value === '' || (value.length <= Math.ceil(MAX_IMAGE_BYTES / 3) * 4 + 100 && /^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/.test(value)));
+            function validPhoto(value) {
+                return typeof value === 'string' && (value === '' || (value.length <= Math.ceil(MAX_PHOTO_BYTES / 3) * 4 + 100 && /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(value)));
             }
             function validateState(data) {
                 if (!data || typeof data !== 'object' || data.app !== APP_ID || ![1, 2, 3].includes(data.version) || !data.settings || !data.counters || !data.daily || !data.daily.counts) throw new Error('備份格式不符，請選擇由本程式匯出的備份。');
@@ -465,8 +467,8 @@
                         if (typeof value !== 'number' || !Number.isFinite(value) || value < min || value > max) throw new Error('備份內的數值超出設定範圍。');
                     } else if (typeof fallback === 'boolean') {
                         if (typeof value !== 'boolean') throw new Error('備份內有無效的開關設定。');
-                    } else if (key === 'customImage') {
-                        if (!validImage(value)) throw new Error('備份的背景圖片格式或大小不符。');
+                    } else if (key === 'photo') {
+                        if (!validPhoto(value)) throw new Error('照片格式或大小不符，請使用本程式匯出的備份。');
                     } else if (typeof value !== 'string' || value.length > (key === 'voice' ? 500 : 80)) throw new Error('備份內的文字格式不符。');
                     clean.settings[key] = value;
                 }
@@ -497,7 +499,7 @@
                     $('storageNotice').hidden = true;
                     return true;
                 } catch (error) {
-                    storageWarning('本機儲存空間不足或被瀏覽器封鎖。本次記錄仍在畫面中，但關閉後可能遺失；請匯出備份，或移除自訂圖片後再試。');
+                    storageWarning('本機儲存空間不足或被瀏覽器封鎖。本次記錄仍在畫面中，但關閉後可能遺失；請在離開前匯出備份，並檢查瀏覽器儲存權限。');
                     return false;
                 }
             }
@@ -506,11 +508,13 @@
                     const raw = localStorage.getItem(STORAGE_KEY);
                     const stored = raw ? JSON.parse(raw) : null;
                     state = stored ? validateState(stored) : freshState();
-                    if (stored && stored.version < 3) {
-                        // Migrate old defaults once, without resetting customized sizes or counters.
-                        if (stored.version === 1) state.settings.loop = true;
-                        if (state.settings.fontSize === 23) state.settings.fontSize = 17;
-                        save();
+                    if (stored) {
+                        // Normalize legacy records so old background images no longer occupy storage.
+                        if (stored.version < 3) {
+                            if (stored.version === 1) state.settings.loop = true;
+                            if (state.settings.fontSize === 23) state.settings.fontSize = 17;
+                        }
+                        if (JSON.stringify(stored) !== JSON.stringify(state)) save();
                     }
                 } catch (error) {
                     state = freshState();
@@ -530,44 +534,20 @@
                 toastTimer = setTimeout(() => $('toast').classList.remove('visible'), 4800);
             }
 
-            // All background artwork is original, inline SVG encoded as a data URI.
-            const svgFrame = inner => `<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1600" viewBox="0 0 1000 1600"><defs><radialGradient id="halo"><stop stop-color="#fff4c8" stop-opacity=".85"/><stop offset="1" stop-color="#d6c09a" stop-opacity="0"/></radialGradient><linearGradient id="paper" x2=".25" y2="1"><stop stop-color="#e3d5b6"/><stop offset="1" stop-color="#f6eddb"/></linearGradient></defs><path fill="url(#paper)" d="M0 0h1000v1600H0z"/>${inner}</svg>`;
-            const ART = {
-                guanyin: svgFrame('<ellipse cx="735" cy="400" rx="420" ry="520" fill="url(#halo)"/><g fill="none" stroke="#a28a55" stroke-width="2.5" opacity=".42"><circle cx="735" cy="360" r="200"/><circle cx="735" cy="360" r="178" stroke-width=".8"/><path d="M615 435c-10-130 8-212 120-257 112 45 130 127 120 257M666 335c0-95 138-95 138 0l-21 104-48 33-48-33zM690 343l26 4m38 0 26-4m-61 55q16 10 32 0M700 291q35-26 70 0M735 228v27M660 449c-88 95-68 213-137 369q214 67 427 0c-69-156-49-274-137-369M692 477l43 87 43-87M735 565v141m-48-43 48 43 48-43M613 680q-25 80-58 124m302-124q25 80 58 124M570 847q165 50 330 0M735 939c-81-8-145-44-162-90q91-12 162 54 71-66 162-54c-17 46-81 82-162 90z"/></g><g stroke="#ab9468" fill="none" opacity=".18"><path d="M-100 1250q250-90 500 0t650 0M-100 1270q250-90 500 0t650 0M-100 1295q250-90 500 0t650 0"/></g>'),
-                lotus: svgFrame('<ellipse cx="500" cy="900" rx="650" ry="700" fill="url(#halo)"/><g stroke="#a28a55" fill="#e6d6b1" fill-opacity=".3" stroke-width="2" opacity=".48"><path d="M500 1130c-180-180-120-350 0-490 120 140 180 310 0 490z"/><path d="M500 1130c-260 10-365-170-345-320 200 15 315 140 345 320zm0 0c260 10 365-170 345-320-200 15-315 140-345 320z"/><path d="M500 1170c-290 110-440-30-465-160 210-40 365 25 465 160zm0 0c290 110 440-30 465-160-210-40-365 25-465 160z"/><path d="M500 1200c-180 160-340 110-425 15 170-100 300-92 425-15zm0 0c180 160 340 110 425 15-170-100-300-92-425-15z"/><path d="M190 1300q310 80 620 0" fill="none"/></g>'),
-                water: svgFrame('<ellipse cx="720" cy="340" rx="360" ry="380" fill="url(#halo)"/><circle cx="720" cy="340" r="105" fill="#fff6d7" opacity=".7"/><g fill="none" stroke="#81988b" stroke-width="2" opacity=".27"><ellipse cx="650" cy="1100" rx="240" ry="23"/><ellipse cx="650" cy="1100" rx="370" ry="49"/><ellipse cx="650" cy="1100" rx="490" ry="79"/><ellipse cx="650" cy="1100" rx="630" ry="120"/><path d="M618 1000h165m-139-24h115m-100-25h88m-70-26h55m-44-27h31M0 1310q210-40 420 0t580 0M0 1360q210-40 420 0t580 0M0 1420q210-40 420 0t580 0"/></g>'),
-                temple: svgFrame('<circle cx="760" cy="300" r="100" fill="#fff6d7" opacity=".6"/><g fill="#7e887a"><path opacity=".10" d="M-80 1000 150 430l160 330 180-420 230 520 150-390 260 530v600H-80z"/><path opacity=".14" d="m-80 1350 250-540 190 340 220-520 230 510 170-370 180 480v350H-80z"/><path opacity=".12" d="m-80 1510 310-460 180 240 260-370 300 590v200H-80z"/></g><g fill="none" stroke="#756f55" stroke-width="3" opacity=".4"><path d="m580 1100 145-73 145 73q-145-30-290 0zm30 0v100h230v-100m-270 101h310m-200-91v90m90-90v90M725 1030v-40m-90 75 90-75 90 75M696 1200v-60h58v60M40 1400q250-55 470 0"/></g><g fill="none" stroke="#f2ead8" opacity=".7" stroke-width="40"><path d="M-100 980q350-100 720 0t480 0M-100 1280q350-100 720 0t480 0"/></g>')
-            };
-            const backgrounds = Object.fromEntries(['warm', 'ink', 'blue'].map(theme => [theme,
-                Object.fromEntries(Object.entries(ART).map(([key, original]) => {
-                    const svg = theme === 'ink'
-                        ? original.replaceAll('#e3d5b6', '#1b2423').replaceAll('#f6eddb', '#25302c').replaceAll('#fff4c8', '#76653e').replaceAll('#fff6d7', '#8e815e').replaceAll('#f2ead8', '#25302c')
-                        : theme === 'blue'
-                            ? original.replaceAll('#e3d5b6', '#cfdee7').replaceAll('#f6eddb', '#e9f4f7').replaceAll('#a28a55', '#5c8195').replaceAll('#fff4c8', '#f0f9fc').replaceAll('#fff6d7', '#f4fbfe').replaceAll('#f2ead8', '#e9f4f7')
-                            : original;
-                    return [key, `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`];
-                }))
-            ]));
-
             function applyAppearance() {
                 const s = state.settings;
                 document.documentElement.dataset.theme = s.theme;
                 document.documentElement.style.setProperty('--sutra-size', `${s.fontSize}px`);
+                document.documentElement.style.setProperty('--photo-size', `${s.photoSize}px`);
+                $('removePhoto').disabled = !s.photo;
+                $('photoSize').disabled = !s.photo;
                 document.querySelector('meta[name="theme-color"]').content = { warm: '#f2ead8', ink: '#181c1c', blue: '#e4eef2' }[s.theme];
-                const bg = $('background');
-                bg.style.backgroundImage = `url("${s.customImage || backgrounds[s.theme][s.builtin]}")`;
-                bg.style.backgroundPosition = s.position;
-                bg.style.backgroundSize = s.scale;
-                bg.style.filter = `blur(${s.blur}px)`;
-                $('shade').style.opacity = s.dim / 100;
-                $('smoke').hidden = !s.incense;
                 document.querySelectorAll('.theme-option').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.theme === s.theme)));
-                $('imageHint').textContent = s.customImage ? '正使用自訂背景。圖片只儲存在此瀏覽器，不會上傳。' : '支援 PNG、JPEG、WebP、GIF，最大 2 MB。圖片只儲存在此瀏覽器，不會上傳。';
             }
             function syncSettings() {
                 const s = state.settings;
-                for (const key of ['dedicationTarget', 'target', 'delay', 'rate', 'fontSize', 'builtin', 'dim', 'blur', 'position', 'scale']) $(key).value = s[key];
-                for (const key of ['loop', 'opening', 'incense']) $(key).checked = s[key];
+                for (const key of ['dedicationTarget', 'target', 'delay', 'rate', 'fontSize', 'photoSize']) $(key).value = s[key];
+                for (const key of ['loop', 'opening']) $(key).checked = s[key];
                 $('sutraSelect').value = s.selected;
                 updateOutputs();
                 applyAppearance();
@@ -584,8 +564,7 @@
                 $('delayValue').textContent = `${s.delay} 秒`;
                 $('rateValue').textContent = `${s.rate.toFixed(1)} 倍`;
                 $('fontSizeValue').textContent = `${s.fontSize} 像素`;
-                $('dimValue').textContent = `${s.dim}% 遮暗`;
-                $('blurValue').textContent = `${s.blur} 像素`;
+                $('photoSizeValue').textContent = `${s.photoSize} 像素高`;
             }
             function setSettingsOpen(open) {
                 settingsOpen = open;
@@ -623,13 +602,32 @@
 
             function selectedSutra() { return SUTRAS.find(sutra => sutra.id === state.settings.selected); }
             function textLines(text) {
-                // Closing quotes belong to the sentence, never a separate display or speech line.
-                const lines = text.split(/\n+/).map(line => line.trim()).filter(Boolean).flatMap(line => {
-                    const phrases = line.match(/[^。！？；]+[。！？；]?[」』”’）】》〉〕］)]*/gu) || [line];
-                    return phrases.flatMap(phrase => phrase.length > 64 ? (phrase.match(/.{1,48}(?:[，、：]|$)|.{1,48}/gu) || [phrase]) : [phrase]);
+                const paragraphs = [];
+                const chapter = line => /分第[一二三四五六七八九十百]+$/u.test(line);
+                // Source line wrapping is not a spoken pause: join unfinished sentences first.
+                for (const sourceLine of text.split(/\n/)) {
+                    const line = sourceLine.trim();
+                    if (!line) continue;
+                    const previous = paragraphs[paragraphs.length - 1];
+                    if (previous && !chapter(previous) && !chapter(line) && !/[。！？；][」』”’）】》〉〕］)]*$/u.test(previous)) paragraphs[paragraphs.length - 1] += line;
+                    else paragraphs.push(line);
+                }
+                const lines = paragraphs.flatMap(paragraph => {
+                    const sentences = paragraph.match(/[^。！？；]+[。！？；]?[」』”’）】》〉〕］)]*/gu) || [paragraph];
+                    return sentences.flatMap(sentence => {
+                        if (Array.from(sentence).length <= 96) return [sentence];
+                        // Split unusually long sentences only at natural clause boundaries, never mid-word.
+                        const clauses = sentence.match(/[^，、：]+[，、：]*/gu) || [sentence];
+                        const chunks = [];
+                        for (const clause of clauses) {
+                            const last = chunks.length - 1;
+                            if (last >= 0 && Array.from(chunks[last] + clause).length <= 96) chunks[last] += clause;
+                            else chunks.push(clause);
+                        }
+                        return chunks;
+                    });
                 });
                 return lines.reduce((joined, line) => {
-                    // Also handle source newlines or length limits immediately before a closing mark.
                     if (joined.length && /^[」』”’）】》〉〕］)。！？；，、：\s]+$/u.test(line)) joined[joined.length - 1] += line;
                     else joined.push(line);
                     return joined;
@@ -641,6 +639,17 @@
                 p.textContent = text;
                 p.dataset.line = key;
                 return p;
+            }
+            function syncReaderPhoto() {
+                const existing = $('reader').querySelector('.reader-photo');
+                if (!state.settings.photo) { if (existing) existing.remove(); return; }
+                const figure = existing || document.createElement('figure');
+                figure.className = 'reader-photo';
+                const image = figure.querySelector('img') || document.createElement('img');
+                image.alt = '誦經照片';
+                if (image.getAttribute('src') !== state.settings.photo) image.src = state.settings.photo;
+                if (!image.isConnected) figure.append(image);
+                if (!existing) $('reader').prepend(figure);
             }
             function renderReader() {
                 const sutra = selectedSutra();
@@ -661,15 +670,15 @@
                 end.className = 'reader-end'; end.textContent = '一卷誦畢，願心常清淨。';
                 fragment.append(end);
                 $('reader').replaceChildren(fragment);
+                syncReaderPhoto();
                 $('reader').scrollTop = 0;
             }
             function renderCounts(pulse = false) {
                 const id = state.settings.selected;
-                const total = state.counters[id];
                 const daily = state.daily.counts[id];
-                $('roundCount').textContent = String(total);
-                $('targetSummary').textContent = `今日 ${daily} 遍${state.settings.target ? ` ／ 目標 ${state.settings.target} 遍` : ' ／ 隨心誦持，不限遍數'}`;
-                const filled = total === 0 ? 0 : ((total - 1) % 12) + 1;
+                $('roundCount').textContent = String(daily);
+                $('targetSummary').textContent = state.settings.target ? `每日目標 ${state.settings.target} 遍` : '隨心誦持，不限遍數';
+                const filled = daily === 0 ? 0 : ((daily - 1) % 12) + 1;
                 $('mala').replaceChildren(...Array.from({ length: 12 }, (_, index) => {
                     const bead = document.createElement('span');
                     bead.className = `bead${index < filled ? ' filled' : ''}${pulse && index === filled - 1 ? ' new' : ''}`;
@@ -677,13 +686,14 @@
                     bead.title = `第 ${index + 1} 顆${index < filled ? '，已點亮' : ''}`;
                     return bead;
                 }));
-                $('mala').setAttribute('aria-label', `十二顆念珠，已點亮 ${filled} 顆；此經累計 ${total} 遍`);
-                $('malaCaption').textContent = total ? `第 ${Math.ceil(total / 12)} 串念珠 · ${filled} / 12 顆` : '一遍一珠，念念相續';
+                $('mala').setAttribute('aria-label', `十二顆念珠，已點亮 ${filled} 顆；此經今日 ${daily} 遍`);
+                $('malaCaption').textContent = '一遍一珠，念念相續';
                 $('todayDate').textContent = state.daily.date.replaceAll('-', ' / ');
                 $('dailyList').replaceChildren(...SUTRAS.map(sutra => {
                     const span = document.createElement('span');
+                    span.dataset.sutra = sutra.id;
                     span.append(document.createTextNode(sutra.title));
-                    const count = document.createElement('strong'); count.textContent = `${state.daily.counts[sutra.id]} 遍`;
+                    const count = document.createElement('strong'); count.textContent = `今日 ${state.daily.counts[sutra.id]} · 累計 ${state.counters[sutra.id]}`;
                     span.append(count); return span;
                 }));
             }
@@ -708,7 +718,7 @@
                 $('readingStatus').textContent = '正在迴向 · 只誦讀一次';
                 updateControls(); requestWakeLock();
                 speechWatchdog = setTimeout(() => {
-                    if (!isCurrent()) return;
+                    if (!isCurrent() || document.visibilityState !== 'visible') return;
                     stopRecitation('迴向語音未能啟動 · 可閱讀迴向文字');
                     toast('迴向語音未能啟動，沒有重複播放。請確認裝置粵語聲音可用。');
                 }, 20000);
@@ -839,13 +849,16 @@
                 let ended = false;
                 const isCurrent = () => token === generation && mode === 'reading' && activeUtterance === utterance && !ended;
                 $('readingStatus').textContent = line.key.startsWith('opening') ? '誦讀開經偈' : `正在誦讀${selectedSutra().title}`;
-                $('lineProgress').textContent = `${lineIndex + 1} / ${queue.length}`;
-                highlight(line.key);
+                $('lineProgress').textContent = line.key.startsWith('opening') ? '開經偈' : '經文';
                 clearTimeout(speechWatchdog);
                 speechWatchdog = setTimeout(() => {
-                    if (isCurrent()) { stopRecitation('語音未能啟動 · 請重試'); toast('系統語音沒有回應。請確認已下載粵語聲音，並按「開始誦讀」重試。'); }
+                    if (isCurrent() && document.visibilityState === 'visible') { stopRecitation('語音未能啟動 · 請重試'); toast('系統語音沒有回應。請確認已下載粵語聲音，並按「開始誦讀」重試。'); }
                 }, 20000);
-                utterance.onstart = () => { if (isCurrent()) { clearTimeout(speechWatchdog); speechWatchdog = null; } };
+                utterance.onstart = () => {
+                    if (!isCurrent()) return;
+                    clearTimeout(speechWatchdog); speechWatchdog = null;
+                    highlight(line.key);
+                };
                 utterance.onend = () => {
                     if (!isCurrent()) return;
                     ended = true; clearTimeout(speechWatchdog); activeUtterance = null;
@@ -923,9 +936,9 @@
             }
             $('loop').addEventListener('change', event => changeLoop(event.target.checked));
             $('loopQuick').addEventListener('change', event => changeLoop(event.target.checked));
-            for (const key of ['opening', 'incense']) $(key).addEventListener('change', event => applySetting(key, event.target.checked));
-            for (const key of ['delay', 'rate', 'fontSize', 'dim', 'blur']) $(key).addEventListener('input', event => applySetting(key, Number(event.target.value)));
-            for (const key of ['target', 'builtin', 'position', 'scale']) $(key).addEventListener('change', event => applySetting(key, key === 'target' ? Number(event.target.value) : event.target.value));
+            for (const key of ['opening']) $(key).addEventListener('change', event => applySetting(key, event.target.checked));
+            for (const key of ['delay', 'rate', 'fontSize', 'photoSize']) $(key).addEventListener('input', event => applySetting(key, Number(event.target.value)));
+            $('target').addEventListener('change', event => applySetting('target', Number(event.target.value)));
             $('dedicationTarget').addEventListener('input', event => applySetting('dedicationTarget', event.target.value.slice(0, 80)));
             $('voice').addEventListener('change', event => { state.settings.voice = event.target.value; save(); refreshVoices(); });
             $('refreshVoices').addEventListener('click', () => { refreshVoices(); toast(voices.length ? `已找到 ${voices.length} 個粵語聲音。` : '未找到粵語聲音，請先在裝置設定下載。'); });
@@ -936,42 +949,46 @@
                 ensureDate(); renderReader(); renderCounts(); save();
             });
 
-            function readFile(file, dataURL = false) {
+            function readFile(file, asPhoto = false) {
                 return new Promise((resolve, reject) => {
                     const reader = new FileReader();
                     reader.onload = () => resolve(reader.result);
                     reader.onerror = () => reject(new Error('無法讀取檔案，請重新選擇。'));
                     reader.onabort = () => reject(new Error('已取消讀取檔案。'));
-                    if (dataURL) reader.readAsDataURL(file); else reader.readAsText(file, 'UTF-8');
+                    if (asPhoto) reader.readAsDataURL(file); else reader.readAsText(file, 'UTF-8');
                 });
             }
-            function verifyImage(data) {
+            function verifyPhoto(data) {
                 if (!data) return Promise.resolve();
                 return new Promise((resolve, reject) => {
                     const image = new Image();
-                    image.onload = () => image.naturalWidth && image.naturalHeight ? resolve() : reject(new Error('圖片內容無法辨識。'));
-                    image.onerror = () => reject(new Error('圖片已損壞或格式不受支援。'));
+                    image.onload = () => image.naturalWidth && image.naturalHeight ? resolve() : reject(new Error('照片內容無法辨識。'));
+                    image.onerror = () => reject(new Error('照片已損壞或格式不受支援。'));
                     image.src = data;
                 });
             }
-            $('imageUploadButton').addEventListener('click', () => $('imageUpload').click());
-            $('imageUpload').addEventListener('change', async event => {
+            $('uploadPhoto').addEventListener('click', () => $('photoUpload').click());
+            $('photoUpload').addEventListener('change', async event => {
                 const file = event.target.files[0]; event.target.value = '';
                 if (!file) return;
-                const operation = ++imageOperation;
+                const operation = ++photoOperation;
                 try {
-                    if (!['image/png', 'image/jpeg', 'image/webp', 'image/gif'].includes(file.type) || file.size > MAX_IMAGE_BYTES) throw new Error('請選擇不超過 2 MB 的 PNG、JPEG、WebP 或 GIF 圖片。');
+                    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > MAX_PHOTO_BYTES) throw new Error('請選擇不超過 2 MB 的 PNG、JPEG 或 WebP 照片。');
                     const data = await readFile(file, true);
-                    if (!validImage(data)) throw new Error('圖片格式不受支援。');
-                    await verifyImage(data);
-                    if (operation !== imageOperation) return;
-                    const previous = state.settings.customImage;
-                    state.settings.customImage = data;
-                    if (!save()) { state.settings.customImage = previous; toast('儲存空間不足，未套用此圖片。請先匯出備份或選擇較小圖片。'); return; }
-                    applyAppearance(); toast('已儲存自訂背景，圖片沒有上傳。');
-                } catch (error) { if (operation === imageOperation) toast(error.message); }
+                    if (!validPhoto(data)) throw new Error('照片格式或大小不符。');
+                    await verifyPhoto(data);
+                    if (operation !== photoOperation) return;
+                    const previous = state.settings.photo;
+                    state.settings.photo = data;
+                    if (!save()) { state.settings.photo = previous; toast('儲存空間不足，未套用照片。請選擇較小檔案。'); return; }
+                    applyAppearance(); syncReaderPhoto(); toast('照片已加入，可調整大小；沒有上傳至伺服器。');
+                } catch (error) { if (operation === photoOperation) toast(error.message); }
             });
-            $('resetBackground').addEventListener('click', () => { ++imageOperation; applySetting('customImage', ''); toast('已重設為內建背景。'); });
+            $('removePhoto').addEventListener('click', () => {
+                ++photoOperation;
+                state.settings.photo = ''; save(); applyAppearance(); syncReaderPhoto();
+                toast('照片已移除。');
+            });
             $('exportData').addEventListener('click', () => {
                 ensureDate();
                 const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json;charset=utf-8' });
@@ -988,13 +1005,14 @@
                 try {
                     if (file.size > MAX_BACKUP_BYTES) throw new Error('備份檔案過大，請選擇本程式匯出的 JSON 檔案（上限 4 MB）。');
                     const imported = validateState(JSON.parse(await readFile(file)));
-                    await verifyImage(imported.settings.customImage);
+                    await verifyPhoto(imported.settings.photo);
                     if (mode === 'meditating') { toast('靜坐期間不會匯入資料。請返回誦經後重新匯入。'); return; }
-                    if (!window.confirm('匯入會取代此裝置的全部設定、累計遍數、今日功課及自訂背景，並停止目前誦讀。確定匯入？')) return;
+                    if (!window.confirm('匯入會取代此裝置的全部設定、累計遍數及今日功課，並停止目前誦讀。確定匯入？')) return;
                     // Persist before replacing live state: a failed import never destroys current data.
                     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(imported)); }
                     catch (error) { throw new Error('儲存空間不足或被封鎖，未匯入；原有資料保持不變。'); }
-                    ++imageOperation; stopRecitation('備份已匯入 · 可開始誦持'); state = imported;
+                    ++photoOperation;
+                    stopRecitation('備份已匯入 · 可開始誦持'); state = imported;
                     storageHealthy = true; $('storageNotice').hidden = true; $('dedication').hidden = true;
                     syncSettings(); renderReader(); renderCounts(); refreshVoices(); toast('備份已匯入。');
                 } catch (error) { toast(error instanceof SyntaxError ? '不是有效的 JSON 備份，原有資料保持不變。' : error.message); }
@@ -1049,20 +1067,19 @@
             });
             document.addEventListener('visibilitychange', () => {
                 if (document.visibilityState !== 'visible') {
-                    // Pause at the current phrase rather than silently counting interrupted speech.
-                    if (mode === 'reading' || mode === 'waiting') {
-                        pausedStage = mode;
-                        if (mode === 'waiting') { waitRemaining = Math.max(0, waitDeadline - Date.now()); clearTimeout(roundTimer); }
-                        mode = 'paused'; cancelSpeech(); releaseWakeLock(); updateControls();
-                        $('readingStatus').textContent = '已暫停 · 返回後按「繼續」';
-                    } else if (mode === 'dedicating') {
-                        stopRecitation('迴向已中斷 · 不會重複播放');
-                    }
-                } else {
-                    ensureDate();
-                    if (mode === 'meditating') { timerTick(); if (!timerFinished) requestWakeLock(); }
-                    else requestWakeLock();
+                    // Locking the screen must not cancel speech or the next round.
+                    releaseWakeLock();
+                    return;
                 }
+                ensureDate();
+                if (mode === 'meditating') timerTick();
+                if (speechSupported && ['reading', 'dedicating'].includes(mode) && synth.paused) synth.resume();
+                if (mode === 'waiting' && Date.now() >= waitDeadline) {
+                    clearTimeout(roundTimer);
+                    if (state.settings.loop) beginRound();
+                    else stopRecitation('一遍圓滿 · 按停止誦讀迴向', true);
+                }
+                requestWakeLock();
             });
             window.addEventListener('pagehide', () => {
                 if (mode === 'dedicating') stopRecitation('迴向已中斷 · 不會重複播放');
@@ -1076,6 +1093,7 @@
                 if (mode !== 'idle') { toast('另一分頁已更新記錄。為免互相覆寫，請只在一個分頁誦持。'); return; }
                 try {
                     const incoming = validateState(JSON.parse(event.newValue));
+                    ++photoOperation;
                     state = incoming; syncSettings(); renderReader(); renderCounts(); refreshVoices();
                     $('dedication').hidden = true; toast('已同步另一分頁的記錄。');
                 } catch (error) { /* Ignore malformed storage changes. */ }
